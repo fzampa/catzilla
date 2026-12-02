@@ -32,6 +32,10 @@ class SecurityConfiguration {
 
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
+        // CSRF protection is off because the API is stateless and authenticates with a Bearer header,
+        // which browsers never attach on their own. The only cookie is the refresh token on
+        // /v1/auth/refresh and /v1/auth/logout; it is SameSite=Strict, and its responses can't be read
+        // cross-origin, so a forged request can at most rotate the cookie or sign the user out.
         http.csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)

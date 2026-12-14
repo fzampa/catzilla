@@ -41,9 +41,9 @@ final class JwtKeys {
     }
 
     /**
-     * Reads an RSA private key given as base64-encoded PKCS#8 DER, the output of {@code openssl genpkey -algorithm
-     * RSA -pkeyopt rsa_keygen_bits:2048 -outform DER | base64}. The key ID is the key's RFC 7638 thumbprint, so it is
-     * stable for a given key and changes when the key is rotated.
+     * Reads an RSA private key given as base64-encoded PKCS#8 DER, as the command in infra/README.md produces (plain
+     * {@code openssl genpkey -outform DER} writes PKCS#1, which this rejects). The key ID is the key's RFC 7638
+     * thumbprint, so it is stable for a given key and changes when the key is rotated.
      */
     static RSAKey fromBase64Pkcs8(String base64) {
         try {

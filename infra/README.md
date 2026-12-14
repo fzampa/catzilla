@@ -21,8 +21,10 @@ docker compose -f infra/compose.yaml --env-file infra/.env up -d --build
 `JWT_PRIVATE_KEY` is the key that signs sign-in tokens ([ADR-004](../docs/adr/ADR-004-authentication.md)). Generate it once and keep it; replacing it signs everyone out:
 
 ```bash
-openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -outform DER | base64 | tr -d '\n'
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null | openssl pkcs8 -topk8 -nocrypt -outform DER | base64 | tr -d '\n'
 ```
+
+Paste the output on the same line, right after `JWT_PRIVATE_KEY=`: one line of about 1,600 characters. The API needs PKCS#8; `genpkey` alone writes the older PKCS#1 form, which the API rejects, hence `openssl pkcs8 -topk8`. A `%` that zsh shows at the end is the shell marking output with no final newline, not part of the key.
 
 `EXPO_PUBLIC_API_URL=` (empty) makes the web app call `/api` on the address it was loaded from. It overrides any local-dev value in `mobile/.env`, such as `http://localhost:8080`, which would otherwise be baked into the bundle and break the app on the phone.
 

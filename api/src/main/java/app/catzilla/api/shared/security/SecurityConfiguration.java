@@ -1,5 +1,7 @@
 package app.catzilla.api.shared.security;
 
+import jakarta.servlet.Filter;
+import java.util.List;
 import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,6 +14,8 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.web.OAuth2ProtectedResourceMetadataFilter;
+import org.springframework.security.web.DefaultSecurityFilterChain;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
@@ -29,6 +33,19 @@ class SecurityConfiguration {
     private static final int ARGON2_PARALLELISM = 1;
     private static final int ARGON2_MEMORY_KIB = 19 * 1024;
     private static final int ARGON2_ITERATIONS = 2;
+
+    /**
+     * The resource server always adds a filter serving {@code /.well-known/oauth-protected-resource} (RFC 9728), and
+     * Spring has no setting to turn it off. Its default document claims access tokens are bound to TLS client
+     * certificates, which is false here, and no client of ours needs OAuth discovery. This returns the chain without
+     * that filter, so the path is handled like any other: 401 without a token, 404 with one.
+     */
+    static DefaultSecurityFilterChain withoutProtectedResourceMetadata(DefaultSecurityFilterChain chain) {
+        List<Filter> filters = chain.getFilters().stream()
+                .filter(filter -> !(filter instanceof OAuth2ProtectedResourceMetadataFilter))
+                .toList();
+        return new DefaultSecurityFilterChain(chain.getRequestMatcher(), filters);
+    }
 
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
@@ -64,7 +81,7 @@ class SecurityConfiguration {
                         .anyRequest()
                         .authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()));
-        return http.build();
+        return withoutProtectedResourceMetadata(http.build());
     }
 
     /**

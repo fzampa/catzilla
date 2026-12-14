@@ -215,6 +215,24 @@ class AuthApiIntegrationTest {
         assertThat(blocked.getHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isNotBlank();
     }
 
+    @Test
+    void doesNotPublishOAuthProtectedResourceMetadata() {
+        ResponseEntity<String> anonymous = client.get()
+                .uri("/.well-known/oauth-protected-resource")
+                .retrieve()
+                .toEntity(String.class);
+        assertThat(anonymous.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+
+        String accessToken =
+                (String) register(uniqueEmail(), PASSWORD).getBody().get("accessToken");
+        ResponseEntity<String> signedIn = client.get()
+                .uri("/.well-known/oauth-protected-resource")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+                .retrieve()
+                .toEntity(String.class);
+        assertThat(signedIn.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
     private ResponseEntity<Map> register(String email, String password) {
         return client.post()
                 .uri("/v1/auth/register")

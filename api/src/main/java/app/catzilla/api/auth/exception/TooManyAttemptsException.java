@@ -1,4 +1,4 @@
-package app.catzilla.api.auth;
+package app.catzilla.api.auth.exception;
 
 import java.time.Duration;
 import org.springframework.http.HttpHeaders;
@@ -6,9 +6,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.ErrorResponseException;
 
 /** 429 with a {@code Retry-After} header in seconds. */
-final class TooManyAttemptsException extends ErrorResponseException {
+public final class TooManyAttemptsException extends ErrorResponseException {
 
-    TooManyAttemptsException(Duration retryAfter) {
+    public TooManyAttemptsException(Duration retryAfter) {
         super(
                 HttpStatus.TOO_MANY_REQUESTS,
                 AuthExceptions.problem(

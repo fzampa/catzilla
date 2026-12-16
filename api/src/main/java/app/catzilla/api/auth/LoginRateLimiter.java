@@ -1,5 +1,6 @@
 package app.catzilla.api.auth;
 
+import app.catzilla.api.auth.exception.TooManyAttemptsException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

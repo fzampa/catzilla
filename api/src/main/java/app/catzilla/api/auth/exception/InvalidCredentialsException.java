@@ -1,12 +1,12 @@
-package app.catzilla.api.auth;
+package app.catzilla.api.auth.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.ErrorResponseException;
 
 /** Same response for an unknown email and a wrong password. */
-final class InvalidCredentialsException extends ErrorResponseException {
+public final class InvalidCredentialsException extends ErrorResponseException {
 
-    InvalidCredentialsException() {
+    public InvalidCredentialsException() {
         super(
                 HttpStatus.UNAUTHORIZED,
                 AuthExceptions.problem(HttpStatus.UNAUTHORIZED, "Invalid credentials", "Invalid email or password."),

@@ -1,11 +1,11 @@
-package app.catzilla.api.auth;
+package app.catzilla.api.auth.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.ErrorResponseException;
 
-final class EmailAlreadyRegisteredException extends ErrorResponseException {
+public final class EmailAlreadyRegisteredException extends ErrorResponseException {
 
-    EmailAlreadyRegisteredException() {
+    public EmailAlreadyRegisteredException() {
         super(
                 HttpStatus.CONFLICT,
                 AuthExceptions.problem(

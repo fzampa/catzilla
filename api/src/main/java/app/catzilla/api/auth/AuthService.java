@@ -1,6 +1,9 @@
 package app.catzilla.api.auth;
 
 import app.catzilla.api.auth.RefreshTokenService.IssuedRefreshToken;
+import app.catzilla.api.auth.exception.EmailAlreadyRegisteredException;
+import app.catzilla.api.auth.exception.InvalidCredentialsException;
+import app.catzilla.api.auth.exception.InvalidRefreshTokenException;
 import app.catzilla.api.shared.security.AccessTokenIssuer;
 import app.catzilla.api.shared.security.AccessTokenIssuer.AccessToken;
 import app.catzilla.api.user.EmailAddresses;

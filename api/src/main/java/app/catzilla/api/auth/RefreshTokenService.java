@@ -1,5 +1,6 @@
 package app.catzilla.api.auth;
 
+import app.catzilla.api.auth.exception.InvalidRefreshTokenException;
 import app.catzilla.api.shared.security.JwtProperties;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

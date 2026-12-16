@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import app.catzilla.api.TestcontainersConfiguration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
@@ -168,7 +169,8 @@ class AuthApiIntegrationTest {
                 .uri("/v1/auth/logout")
                 .header(
                         HttpHeaders.COOKIE,
-                        refreshed.getHeaders().getFirst(HttpHeaders.SET_COOKIE).split(";")[0])
+                        Objects.requireNonNull(refreshed.getHeaders().getFirst(HttpHeaders.SET_COOKIE))
+                                .split(";")[0])
                 .retrieve()
                 .toBodilessEntity();
         assertThat(logout.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);

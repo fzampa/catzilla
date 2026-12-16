@@ -1,4 +1,4 @@
-package app.catzilla.api.auth;
+package app.catzilla.api.auth.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;

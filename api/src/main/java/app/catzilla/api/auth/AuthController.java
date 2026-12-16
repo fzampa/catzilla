@@ -1,6 +1,7 @@
 package app.catzilla.api.auth;
 
 import app.catzilla.api.auth.AuthService.SignedIn;
+import app.catzilla.api.auth.exception.InvalidRefreshTokenException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.time.Clock;

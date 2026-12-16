@@ -3,6 +3,7 @@ package app.catzilla.api.auth;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import app.catzilla.api.auth.exception.TooManyAttemptsException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

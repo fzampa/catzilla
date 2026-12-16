@@ -60,8 +60,9 @@ Header and claims:
 ### 4. Signing: RS256 with a key pair from configuration
 
 - Tokens are signed with **RS256** (an RSA 2048-bit private key) and verified with the matching public key.
-- The private key is supplied by configuration (`JWT_PRIVATE_KEY`, PEM), like the database password: in `infra/.env` for the deployment and in `api/.env` for local development. It's never committed.
-- The `kid` (key ID) header names the key that signed a token, so keys can be rotated: a new key signs new tokens while the previous public key keeps verifying until its last tokens expire.
+- The private key is supplied by configuration (`JWT_PRIVATE_KEY`), like the database password: in `infra/.env` for the deployment and in `api/.env` for local development. It's never committed.
+- Its format is **base64-encoded PKCS#8 DER on one line**, which fits an `.env` value as is (PEM spans several lines). `infra/README.md` gives the command that generates it; plain `openssl genpkey -outform DER` writes the older PKCS#1 form, which the API rejects.
+- The `kid` (key ID) header names the key that signed a token. For now the API holds one key, so replacing it signs everyone out. The `kid` leaves room for gentler rotation later: a new key signs new tokens while the previous public key keeps verifying until its last tokens expire.
 - In tests and local development without a configured key, the API generates a temporary key at startup and logs a warning; tokens then stop working after a restart.
 
 An asymmetric key is chosen over a shared secret (HS256) because only the API ever needs the private key: anything else that verifies tokens later (a second service, a gateway) gets just the public key, and a key leaked from a verifier can't be used to create tokens.
@@ -132,7 +133,7 @@ So the rest of the API only ever sees Catzilla's own JWTs. How accounts with the
 
 - New dependencies: `spring-boot-starter-security`, `spring-boot-starter-oauth2-resource-server`, and Bouncy Castle (`bcprov`), which Spring Security's Argon2 encoder needs.
 - Once security is added, every endpoint requires authentication unless listed as public. Health and API docs (`/api/actuator/health`, `/api/v3/api-docs`) must be explicitly made public; the app's health badge depends on it.
-- `JWT_PRIVATE_KEY` becomes a required secret in `infra/.env` and `api/.env.example`, with a documented command to generate one.
+- `JWT_PRIVATE_KEY` becomes a required secret in `infra/.env` (optional in `api/.env` for local development), with a documented command to generate one.
 - Integration tests need a helper that signs in (or mints a token with the test key) to call protected endpoints.
 - **Not covered yet, needed before anyone outside the home uses the app:** email verification, password reset by email, and changing email or password. Each needs an email provider and gets its own change.
 - Rate limiting needs a store. An in-memory limiter is enough while the API runs as a single instance.

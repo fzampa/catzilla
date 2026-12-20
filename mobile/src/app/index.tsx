@@ -1,20 +1,15 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 
-import { ApiStatusBadge } from '@/features/health/api-status-badge';
-import { useApiStatus } from '@/features/health/use-api-status';
+import { Welcome } from '@/features/auth/welcome';
+import { Screen } from '@/ui/screen';
 
-export default function HomeScreen() {
-  const status = useApiStatus();
-
+export default function WelcomeScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Catzilla</Text>
-      <ApiStatusBadge status={status} />
-    </View>
+    <Screen>
+      <Welcome
+        onCreateAccount={() => router.push('/sign-up')}
+        onSignIn={() => router.push('/sign-in')}
+      />
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 16 },
-  title: { fontSize: 32, fontWeight: '700' },
-});

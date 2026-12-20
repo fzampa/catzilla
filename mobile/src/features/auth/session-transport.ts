@@ -5,7 +5,7 @@ import type { SessionTransport } from './types';
 const REFRESH_TOKEN_KEY = 'catzilla.refreshToken';
 
 /** Native: the API returns the refresh token in the body and it is kept in the Keychain or Keystore. */
-export const sessionTransport: SessionTransport = {npm
+export const sessionTransport: SessionTransport = {
   tokenDelivery: 'BODY',
   credentials: 'omit',
   async refreshRequest() {

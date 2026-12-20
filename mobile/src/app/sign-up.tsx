@@ -1,18 +1,36 @@
-import { Link } from 'expo-router';
+import { Link, router, Stack } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { useSession } from '@/features/auth/session';
+import { normalizeEmail, type SignUpInput } from '@/domain/auth';
+import { signUp } from '@/features/auth/auth-api';
+import { CheckEmail } from '@/features/auth/check-email';
 import { SignUpForm } from '@/features/auth/sign-up-form';
 import { Screen } from '@/ui/screen';
 import { colors } from '@/ui/theme';
 
 export default function SignUpScreen() {
-  const { signUp } = useSession();
+  // Kept in memory rather than in the route, so the address doesn't end up in the browser's URL or history.
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  const createAccount = async (input: SignUpInput) => {
+    await signUp(input);
+    setSentTo(normalizeEmail(input.email));
+  };
+
+  if (sentTo) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: 'Confirm your email' }} />
+        <CheckEmail email={sentTo} onSignIn={() => router.replace('/sign-in')} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>
       <Text style={styles.lead}>Create your account, then set up a home for your cats.</Text>
-      <SignUpForm onSubmit={signUp} />
+      <SignUpForm onSubmit={createAccount} />
       <Text style={styles.switch}>
         Already have an account?{' '}
         <Link href="/sign-in" replace style={styles.link}>

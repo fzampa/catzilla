@@ -34,10 +34,11 @@ class AuthController {
         this.clock = clock;
     }
 
+    /** Creates the account and sends a verification link. No tokens: the user signs in after verifying the email. */
     @PostMapping("/register")
-    ResponseEntity<TokenResponse> register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request) {
-        SignedIn signedIn = auth.register(body.email(), body.password(), body.displayName());
-        return respond(HttpStatus.CREATED, signedIn, deliveryOf(body.tokenDelivery()), request);
+    ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest body) {
+        auth.register(body.email(), body.password(), body.displayName());
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PostMapping("/login")

@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 
-import type { SignInInput, SignUpInput } from '@/domain/auth';
+import type { SignInInput } from '@/domain/auth';
 
 import * as authApi from './auth-api';
 import { sessionTransport as transport } from './session-transport';
@@ -19,7 +19,6 @@ export type SessionState =
 
 type Session = SessionState & {
   signIn(input: SignInInput): Promise<void>;
-  signUp(input: SignUpInput): Promise<void>;
   signOut(): Promise<void>;
 };
 
@@ -67,10 +66,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     async (input: SignInInput) => start(await authApi.signIn(input)),
     [start],
   );
-  const signUp = useCallback(
-    async (input: SignUpInput) => start(await authApi.signUp(input)),
-    [start],
-  );
   const signOut = useCallback(async () => {
     try {
       const body = await transport.refreshRequest();
@@ -83,9 +78,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const session = useMemo(
-    () => ({ ...state, signIn, signUp, signOut }),
-    [state, signIn, signUp, signOut],
-  );
+  const session = useMemo(() => ({ ...state, signIn, signOut }), [state, signIn, signOut]);
   return <SessionContext value={session}>{children}</SessionContext>;
 }

@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-26
+- **Updated:** 2026-12-20: registering no longer signs in; sign-in requires a verified email (section 6).
 
 ## Context
 
@@ -78,8 +79,8 @@ An asymmetric key is chosen over a shared secret (HS256) because only the API ev
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /api/v1/auth/register` | Create a user (email, password, display name) and sign them in |
-| `POST /api/v1/auth/login` | Check email and password; return an access token and a refresh token |
+| `POST /api/v1/auth/register` | Create a user (email, password, display name) and send an email verification link. It doesn't sign in |
+| `POST /api/v1/auth/login` | Check email and password, and that the email is verified; return an access token and a refresh token |
 | `POST /api/v1/auth/refresh` | Exchange a valid refresh token for a new pair; the old refresh token stops working |
 | `POST /api/v1/auth/logout` | Revoke the current refresh token |
 | `GET /api/v1/me` | The signed-in user's profile |
@@ -87,6 +88,7 @@ An asymmetric key is chosen over a shared secret (HS256) because only the API ev
 Everything else requires a valid access token.
 
 - A failed sign-in always answers **"Invalid email or password"**, whether the email exists or not.
+- **Sign-in requires a verified email** (updated 2026-12-20). With the right password but an unverified email, sign-in answers `403` "Email not verified". This is checked only after the password matches, so it doesn't reveal which emails have accounts. Registering therefore returns no tokens: the person confirms the link, then signs in.
 - Sign-in attempts are **rate-limited** per email and per IP address to slow down password guessing.
 - **Refresh token reuse is detected:** if a refresh token that was already exchanged is presented again, someone copied it, so all of that user's refresh tokens are revoked.
 
@@ -135,7 +137,7 @@ So the rest of the API only ever sees Catzilla's own JWTs. How accounts with the
 - Once security is added, every endpoint requires authentication unless listed as public. Health and API docs (`/api/actuator/health`, `/api/v3/api-docs`) must be explicitly made public; the app's health badge depends on it.
 - `JWT_PRIVATE_KEY` becomes a required secret in `infra/.env` (optional in `api/.env` for local development), with a documented command to generate one.
 - Integration tests need a helper that signs in (or mints a token with the test key) to call protected endpoints.
-- **Not covered yet, needed before anyone outside the home uses the app:** email verification, password reset by email, and changing email or password. Each needs an email provider and gets its own change.
+- **Not covered yet, needed before anyone outside the home uses the app:** sending email (verification links are only logged for now), password reset by email, and changing email or password. Each needs an email provider and gets its own change.
 - Rate limiting needs a store. An in-memory limiter is enough while the API runs as a single instance.
 
 ## Alternatives considered

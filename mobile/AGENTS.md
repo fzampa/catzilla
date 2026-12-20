@@ -8,6 +8,7 @@ Repo-wide rules are in [../AGENTS.md](../AGENTS.md). The first target is the web
   - `app/`: Expo Router routes only. Keep screens thin.
   - `features/<feature>/`: components and hooks for one feature.
   - `domain/`: business rules as plain TypeScript. No React or React Native imports, so it stays unit-testable and portable.
+  - `ui/`: small presentational building blocks shared by features (buttons, fields, colours). No API calls or business rules.
   - `api/`: HTTP client code. Call the API through `getJson` and friends, not raw `fetch` in components.
   - `config/`: runtime configuration from `EXPO_PUBLIC_*` variables (see `.env.example`). These are inlined into the bundle, so never put secrets in them.
 - **API paths** start with `/api` (for example `/api/actuator/health`). With `EXPO_PUBLIC_API_URL` empty, the web build calls the same origin, which is what the Caddy proxy in `infra/` serves.

@@ -27,10 +27,12 @@ Read the guide for the folder you are changing before you edit it.
 - Keep each project's toolchain inside its folder. Do not add a root `package.json`, JS workspaces or a root build tool without an ADR.
 - An API change and its `contracts/openapi.yaml` update go in the same change. Regenerate the spec with `./gradlew updateContract` from `api/`; never edit it by hand.
 - Keep business rules and data access independent of UI where practical; avoid adding abstraction without a concrete reuse need.
+- In the API, side effects that must wait for a database commit (emails, notifications) go through application events and `@TransactionalEventListener`, following [ADR-005](docs/adr/ADR-005-application-events.md). Don't use events for the main flow of a request.
 - Preserve types. Avoid `any` in TypeScript unless an external boundary makes it necessary and the reason is documented.
 - Do not add credentials, secrets, or private home-network details (IPs, host names) to source control. Use the `.env.example` files as templates.
 - For architectural decisions that affect future work, add a numbered ADR under `docs/adr/` and link it from this file.
 - Commit messages follow Conventional Commits, scoped by project: `feat(mobile): …`, `fix(api): …`, `chore(ci): …`, `docs(adr): …`.
+- When a PR picks up a change that is outside its main purpose (a helper script, an unrelated fix, a docs tweak), list it in a `## Side Quest` section of the PR description, with what it does and how it was checked. This keeps the PR's purpose clear to reviewers.
 
 ## Validation
 

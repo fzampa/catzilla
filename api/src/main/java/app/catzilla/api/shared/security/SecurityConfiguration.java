@@ -64,7 +64,8 @@ class SecurityConfiguration {
                                 "/v1/auth/register",
                                 "/v1/auth/login",
                                 "/v1/auth/refresh",
-                                "/v1/auth/logout")
+                                "/v1/auth/logout",
+                                "/v1/auth/verify-email")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**", "/actuator/info")
                         .permitAll()

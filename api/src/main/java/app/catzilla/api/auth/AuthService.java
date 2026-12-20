@@ -4,6 +4,7 @@ import app.catzilla.api.auth.RefreshTokenService.IssuedRefreshToken;
 import app.catzilla.api.auth.exception.EmailAlreadyRegisteredException;
 import app.catzilla.api.auth.exception.InvalidCredentialsException;
 import app.catzilla.api.auth.exception.InvalidRefreshTokenException;
+import app.catzilla.api.emailverification.EmailVerificationService;
 import app.catzilla.api.shared.security.AccessTokenIssuer;
 import app.catzilla.api.shared.security.AccessTokenIssuer.AccessToken;
 import app.catzilla.api.user.EmailAddresses;
@@ -28,6 +29,7 @@ class AuthService {
     private final AccessTokenIssuer accessTokens;
     private final PasswordEncoder passwordEncoder;
     private final LoginRateLimiter rateLimiter;
+    private final EmailVerificationService emailVerification;
     private final Clock clock;
 
     /**
@@ -43,6 +45,7 @@ class AuthService {
             AccessTokenIssuer accessTokens,
             PasswordEncoder passwordEncoder,
             LoginRateLimiter rateLimiter,
+            EmailVerificationService emailVerification,
             Clock clock) {
         this.users = users;
         this.credentials = credentials;
@@ -50,6 +53,7 @@ class AuthService {
         this.accessTokens = accessTokens;
         this.passwordEncoder = passwordEncoder;
         this.rateLimiter = rateLimiter;
+        this.emailVerification = emailVerification;
         this.clock = clock;
         this.timingDummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
@@ -69,6 +73,7 @@ class AuthService {
             throw new EmailAlreadyRegisteredException();
         }
         credentials.save(new PasswordCredential(user.getId(), passwordEncoder.encode(password), now));
+        emailVerification.createLinkFor(user);
         return signIn(user.getId());
     }
 

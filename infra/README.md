@@ -38,6 +38,10 @@ Open `https://<SITE_ADDRESS>` on the phone.
 | API (`api/`) | `docker compose up -d --build api` |
 | `Caddyfile` | `docker compose restart proxy`; Caddy only sees the edited file after a restart |
 
+## Resetting the database
+
+`infra/reset-db.sh` deletes the `db-data` volume, starts an empty database and restarts the API if it was running, so Flyway recreates the schema. All data is lost; Caddy's certificates are kept. It asks before deleting; pass `-y` to skip the prompt. An API running from an IDE must be restarted by hand.
+
 ## Trusting the certificate on the phone
 
 `tls internal` makes Caddy issue certificates from its own local CA. Copy the root certificate out and install it on the phone as a trusted certificate:

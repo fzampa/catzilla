@@ -5,6 +5,20 @@ info:
     \ a Home."
   version: v1
 paths:
+  /v1/auth/verify-email:
+    post:
+      tags:
+      - email-verification-controller
+      operationId: verifyEmail
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyEmailRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
   /v1/auth/register:
     post:
       tags:
@@ -103,6 +117,15 @@ paths:
       - bearerAuth: []
 components:
   schemas:
+    VerifyEmailRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - token
     RegisterRequest:
       type: object
       properties:

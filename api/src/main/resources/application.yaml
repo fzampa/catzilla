@@ -52,6 +52,11 @@ catzilla:
     # Base64 PKCS#8 RSA key (see api/.env.example). Empty = temporary key,
     # only acceptable for local development and tests.
     private-key: ${JWT_PRIVATE_KEY:}
+  email-verification:
+    # Where people open the app; verification links point to <this>/verify-email.
+    # The default is the Expo web dev server.
+    app-base-url: ${APP_BASE_URL:http://localhost:8081}
+    token-ttl: 24h
 
 springdoc:
   api-docs:

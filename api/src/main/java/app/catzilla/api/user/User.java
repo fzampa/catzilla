@@ -48,6 +48,11 @@ public class User {
         return emailVerified;
     }
 
+    /** Called once the user has opened a verification link sent to their current email. */
+    public void markEmailVerified() {
+        this.emailVerified = true;
+    }
+
     public String getDisplayName() {
         return displayName;
     }

@@ -1,15 +1,12 @@
 package app.catzilla.api.auth;
 
+import static app.catzilla.api.shared.security.OpaqueTokens.hash;
+
 import app.catzilla.api.auth.exception.InvalidRefreshTokenException;
 import app.catzilla.api.shared.security.JwtProperties;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
+import app.catzilla.api.shared.security.OpaqueTokens;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,12 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class RefreshTokenService {
 
-    private static final int TOKEN_BYTES = 32;
-
     private final RefreshTokenRepository tokens;
     private final JwtProperties properties;
     private final Clock clock;
-    private final SecureRandom random = new SecureRandom();
 
     RefreshTokenService(RefreshTokenRepository tokens, JwtProperties properties, Clock clock) {
         this.tokens = tokens;
@@ -65,22 +59,11 @@ class RefreshTokenService {
     }
 
     private IssuedRefreshToken issue(UUID userId, UUID familyId) {
-        byte[] bytes = new byte[TOKEN_BYTES];
-        random.nextBytes(bytes);
-        String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String raw = OpaqueTokens.generate();
         Instant now = clock.instant();
         Instant expiresAt = now.plus(properties.refreshTokenTtl());
         tokens.save(new RefreshToken(userId, hash(raw), familyId, now, expiresAt));
         return new IssuedRefreshToken(raw, expiresAt);
-    }
-
-    static String hash(String rawToken) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(rawToken.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is required by every Java runtime", e);
-        }
     }
 
     record IssuedRefreshToken(String value, Instant expiresAt) {}

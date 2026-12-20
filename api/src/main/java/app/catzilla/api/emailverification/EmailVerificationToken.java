@@ -1,0 +1,66 @@
+package app.catzilla.api.emailverification;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+
+/** One verification link, stored only as a hash of its token. It can be used once, before it expires. */
+@Entity
+@Table(name = "email_verification_tokens")
+class EmailVerificationToken {
+
+    @Id
+    private UUID id;
+
+    @Column(nullable = false)
+    private UUID userId;
+
+    @Column(nullable = false, length = 320)
+    private String email;
+
+    @Column(nullable = false, length = 64)
+    private String tokenHash;
+
+    @Column(nullable = false)
+    private Instant expiresAt;
+
+    private @Nullable Instant usedAt;
+
+    @Column(nullable = false)
+    private Instant createdAt;
+
+    protected EmailVerificationToken() {}
+
+    EmailVerificationToken(UUID userId, String email, String tokenHash, Instant createdAt, Instant expiresAt) {
+        this.id = UUID.randomUUID();
+        this.userId = userId;
+        this.email = email;
+        this.tokenHash = tokenHash;
+        this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
+    }
+
+    UUID userId() {
+        return userId;
+    }
+
+    String email() {
+        return email;
+    }
+
+    boolean wasUsed() {
+        return usedAt != null;
+    }
+
+    boolean isExpired(Instant now) {
+        return !now.isBefore(expiresAt);
+    }
+
+    void markUsed(Instant now) {
+        this.usedAt = now;
+    }
+}

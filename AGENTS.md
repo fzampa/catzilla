@@ -32,6 +32,7 @@ Read the guide for the folder you are changing before you edit it.
 - Do not add credentials, secrets, or private home-network details (IPs, host names) to source control. Use the `.env.example` files as templates.
 - For architectural decisions that affect future work, add a numbered ADR under `docs/adr/` and link it from this file.
 - Commit messages follow Conventional Commits, scoped by project: `feat(mobile): …`, `fix(api): …`, `chore(ci): …`, `docs(adr): …`.
+- When a PR picks up a change that is outside its main purpose (a helper script, an unrelated fix, a docs tweak), list it in a `## Side Quest` section of the PR description, with what it does and how it was checked. This keeps the PR's purpose clear to reviewers.
 
 ## Validation
 

@@ -14,17 +14,13 @@ export function signIn({ email, password }: SignInInput): Promise<TokenResponse>
   );
 }
 
-export function signUp({ email, password, displayName }: SignUpInput): Promise<TokenResponse> {
-  return postJson<TokenResponse>(
-    '/api/v1/auth/register',
-    {
-      email: normalizeEmail(email),
-      password,
-      displayName: displayName.trim(),
-      tokenDelivery: transport.tokenDelivery,
-    },
-    init(),
-  );
+/** Creates the account and has a verification link sent. It doesn't sign in: that needs a verified email. */
+export function signUp({ email, password, displayName }: SignUpInput): Promise<void> {
+  return post('/api/v1/auth/register', {
+    email: normalizeEmail(email),
+    password,
+    displayName: displayName.trim(),
+  });
 }
 
 export function refresh(body: RefreshTokenRequest): Promise<TokenResponse> {

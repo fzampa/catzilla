@@ -12,6 +12,11 @@ describe('authErrorMessage', () => {
     ).toBe('An account with this email already exists.');
   });
 
+  it('explains that the email has to be confirmed first', () => {
+    const detail = 'Confirm your email with the link we sent you, then sign in.';
+    expect(authErrorMessage(new ApiError(403, 'x', detail))).toBe(detail);
+  });
+
   it('hides server details', () => {
     expect(authErrorMessage(new ApiError(500, 'x', 'NullPointerException'))).toBe(
       'Something went wrong on our side. Try again in a moment.',

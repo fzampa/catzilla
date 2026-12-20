@@ -2,6 +2,7 @@ package app.catzilla.api.auth;
 
 import app.catzilla.api.auth.RefreshTokenService.IssuedRefreshToken;
 import app.catzilla.api.auth.exception.EmailAlreadyRegisteredException;
+import app.catzilla.api.auth.exception.EmailNotVerifiedException;
 import app.catzilla.api.auth.exception.InvalidCredentialsException;
 import app.catzilla.api.auth.exception.InvalidRefreshTokenException;
 import app.catzilla.api.emailverification.EmailVerificationService;
@@ -58,8 +59,12 @@ class AuthService {
         this.timingDummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
+    /**
+     * Creates the account and sends an email verification link. It doesn't sign in: the user signs in once the email is
+     * verified.
+     */
     @Transactional
-    SignedIn register(String email, String password, String displayName) {
+    void register(String email, String password, String displayName) {
         String normalizedEmail = EmailAddresses.normalize(email);
         if (users.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyRegisteredException();
@@ -74,7 +79,6 @@ class AuthService {
         }
         credentials.save(new PasswordCredential(user.getId(), passwordEncoder.encode(password), now));
         emailVerification.createLinkFor(user);
-        return signIn(user.getId());
     }
 
     @Transactional
@@ -91,6 +95,9 @@ class AuthService {
             throw new InvalidCredentialsException();
         }
         rateLimiter.recordSuccess(normalizedEmail);
+        if (!user.get().isEmailVerified()) {
+            throw new EmailNotVerifiedException();
+        }
 
         if (passwordEncoder.upgradeEncoding(hash)) {
             credential.get().replaceHash(passwordEncoder.encode(password), clock.instant());

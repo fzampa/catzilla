@@ -48,19 +48,39 @@ class AuthApiIntegrationTest {
     }
 
     @Test
-    void registerSignsInAndMeReturnsTheProfile() {
-        String email = uniqueEmail();
-
-        ResponseEntity<Map> registered = register("  " + email.toUpperCase(java.util.Locale.ROOT) + " ", PASSWORD);
+    void registerDoesNotSignIn() {
+        ResponseEntity<Map> registered = register(uniqueEmail(), PASSWORD);
 
         assertThat(registered.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        Map tokens = registered.getBody();
+        assertThat(registered.getBody()).isNull();
+        assertThat(registered.getHeaders().get(HttpHeaders.SET_COOKIE)).isNull();
+    }
+
+    @Test
+    void signInWaitsForTheEmailToBeVerified() {
+        String email = uniqueEmail();
+        register("  " + email.toUpperCase(java.util.Locale.ROOT) + " ", PASSWORD);
+
+        ResponseEntity<Map> beforeVerifying = login(email, PASSWORD, null);
+        assertThat(beforeVerifying.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(beforeVerifying.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(beforeVerifying.getBody())
+                .containsEntry("detail", "Confirm your email with the link we sent you, then sign in.")
+                .doesNotContainKey("accessToken");
+
+        markEmailVerified(email);
+        ResponseEntity<Map> afterVerifying = login(email, PASSWORD, null);
+
+        assertThat(afterVerifying.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map tokens = afterVerifying.getBody();
         assertThat(tokens).containsEntry("tokenType", "Bearer").containsEntry("expiresIn", 900);
         assertThat(tokens.get("refreshToken")).isNotNull();
-
         ResponseEntity<Map> me = me((String) tokens.get("accessToken"));
         assertThat(me.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(me.getBody()).containsEntry("email", email).containsEntry("displayName", "Ana");
+        assertThat(me.getBody())
+                .containsEntry("email", email)
+                .containsEntry("displayName", "Ana")
+                .containsEntry("emailVerified", true);
     }
 
     @Test
@@ -100,6 +120,7 @@ class AuthApiIntegrationTest {
     @Test
     void wrongPasswordAndUnknownEmailGetTheSameAnswer() {
         String email = uniqueEmail();
+        // Not verified yet: "email not verified" is only revealed to someone with the right password.
         register(email, PASSWORD);
 
         ResponseEntity<Map> wrongPassword = login(email, "wrong password!", null);
@@ -114,8 +135,7 @@ class AuthApiIntegrationTest {
     @Test
     void refreshRotatesTokensAndReuseEndsAllSessions() {
         String email = uniqueEmail();
-        register(email, PASSWORD);
-        String first = (String) login(email, PASSWORD, null).getBody().get("refreshToken");
+        String first = (String) signedUp(email).get("refreshToken");
 
         ResponseEntity<Map> refreshed = refreshWithBody(first);
         assertThat(refreshed.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -132,7 +152,7 @@ class AuthApiIntegrationTest {
     @Test
     void logoutEndsTheSessionAndIsRepeatable() {
         String email = uniqueEmail();
-        String refreshToken = (String) register(email, PASSWORD).getBody().get("refreshToken");
+        String refreshToken = (String) signedUp(email).get("refreshToken");
 
         assertThat(logoutWithBody(refreshToken).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         assertThat(logoutWithBody(refreshToken).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
@@ -143,6 +163,7 @@ class AuthApiIntegrationTest {
     void webClientsGetTheRefreshTokenOnlyInAnHttpOnlyCookie() {
         String email = uniqueEmail();
         register(email, PASSWORD);
+        markEmailVerified(email);
 
         ResponseEntity<Map> login = login(email, PASSWORD, "COOKIE");
 
@@ -179,7 +200,7 @@ class AuthApiIntegrationTest {
 
     @Test
     void protectedEndpointsNeedAValidAccessToken() {
-        String token = (String) register(uniqueEmail(), PASSWORD).getBody().get("accessToken");
+        String token = (String) signedUp(uniqueEmail()).get("accessToken");
         String tampered = token.substring(0, token.length() - 4) + "AAAA";
 
         assertThat(me(null).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
@@ -225,8 +246,7 @@ class AuthApiIntegrationTest {
                 .toEntity(String.class);
         assertThat(anonymous.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
 
-        String accessToken =
-                (String) register(uniqueEmail(), PASSWORD).getBody().get("accessToken");
+        String accessToken = (String) signedUp(uniqueEmail()).get("accessToken");
         ResponseEntity<String> signedIn = client.get()
                 .uri("/.well-known/oauth-protected-resource")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
@@ -242,6 +262,19 @@ class AuthApiIntegrationTest {
                 .body(Map.of("email", email, "password", password, "displayName", "Ana"))
                 .retrieve()
                 .toEntity(Map.class);
+    }
+
+    /** Registers, verifies the email directly in the database, and signs in with the token in the body. */
+    private Map signedUp(String email) {
+        assertThat(register(email, PASSWORD).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        markEmailVerified(email);
+        ResponseEntity<Map> login = login(email, PASSWORD, null);
+        assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
+        return login.getBody();
+    }
+
+    private void markEmailVerified(String email) {
+        jdbc.update("update users set email_verified = true where email = ?", email);
     }
 
     private ResponseEntity<Map> login(String email, String password, @Nullable String tokenDelivery) {

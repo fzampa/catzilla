@@ -59,16 +59,20 @@ class EmailVerificationApiIntegrationTest {
     @Test
     void signUpSendsALinkToTheAppThatVerifiesTheEmail() {
         String email = uniqueEmail();
-        String accessToken = register(email);
+        register(email);
 
         URI link = sentLink(email);
         assertThat(link.toString()).startsWith("http://localhost:8081/verify-email?token=");
-        assertThat(emailVerified(accessToken)).isFalse();
+        assertThat(emailVerified(email)).isFalse();
+        assertThat(login(email).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
 
         ResponseEntity<Map> verified = verifyEmail(tokenOf(link));
 
         assertThat(verified.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        assertThat(emailVerified(accessToken)).isTrue();
+        assertThat(emailVerified(email)).isTrue();
+        ResponseEntity<Map> login = login(email);
+        assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(me((String) login.getBody().get("accessToken")).getBody()).containsEntry("emailVerified", true);
     }
 
     @Test
@@ -105,24 +109,25 @@ class EmailVerificationApiIntegrationTest {
     @Test
     void rejectsAnExpiredLink() {
         String email = uniqueEmail();
-        String accessToken = register(email);
+        register(email);
         String token = tokenOf(sentLink(email));
         jdbc.update(
                 "update email_verification_tokens set expires_at = now() - interval '1 minute' where email = ?", email);
 
         assertThat(verifyEmail(token).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(emailVerified(accessToken)).isFalse();
+        assertThat(emailVerified(email)).isFalse();
     }
 
     @Test
     void rejectsALinkSentToAnAddressTheUserNoLongerHas() {
         String email = uniqueEmail();
-        String accessToken = register(email);
+        register(email);
         String token = tokenOf(sentLink(email));
-        jdbc.update("update users set email = ? where email = ?", uniqueEmail(), email);
+        String newEmail = uniqueEmail();
+        jdbc.update("update users set email = ? where email = ?", newEmail, email);
 
         assertThat(verifyEmail(token).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(emailVerified(accessToken)).isFalse();
+        assertThat(emailVerified(newEmail)).isFalse();
     }
 
     @Test
@@ -146,7 +151,7 @@ class EmailVerificationApiIntegrationTest {
         assertThat(verifyEmail(" ").getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
-    private String register(String email) {
+    private void register(String email) {
         ResponseEntity<Map> response = client.post()
                 .uri("/v1/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -154,7 +159,15 @@ class EmailVerificationApiIntegrationTest {
                 .retrieve()
                 .toEntity(Map.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        return (String) response.getBody().get("accessToken");
+    }
+
+    private ResponseEntity<Map> login(String email) {
+        return client.post()
+                .uri("/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("email", email, "password", PASSWORD))
+                .retrieve()
+                .toEntity(Map.class);
     }
 
     private URI sentLink(String email) {
@@ -176,13 +189,17 @@ class EmailVerificationApiIntegrationTest {
                 .toEntity(Map.class);
     }
 
-    private boolean emailVerified(String accessToken) {
-        ResponseEntity<Map> me = client.get()
+    private boolean emailVerified(String email) {
+        return Boolean.TRUE.equals(
+                jdbc.queryForObject("select email_verified from users where email = ?", Boolean.class, email));
+    }
+
+    private ResponseEntity<Map> me(String accessToken) {
+        return client.get()
                 .uri("/v1/me")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .retrieve()
                 .toEntity(Map.class);
-        return (Boolean) me.getBody().get("emailVerified");
     }
 
     private static String uniqueEmail() {

@@ -78,7 +78,7 @@ Choices that are too small for an ADR. Don't reverse one without asking.
 | CSRF protection is off in the API | Requests carry a Bearer token, and the refresh cookie is `SameSite=Strict` and limited to `/api/v1/auth` |
 | A feature's exceptions can go in an `exception` package inside it, as in `auth` | Keeps a large feature package readable |
 | Dependabot doesn't update Expo-managed packages, or ESLint and Jest to a new major version | They must match the Expo SDK; TypeScript 7 and ESLint 10 broke linting |
-| `expo-doctor` stays a failing check in CI | It can fail a PR that didn't touch `mobile/` when Expo publishes patches; fix it with `npx expo install --check` |
+| `expo-doctor` stays a failing check in CI for now | It can fail a PR that didn't change any Expo package when Expo publishes patches; fix it with `npx expo install --check` in `mobile/` |
 | `catzilla.app` is registered at Cloudflare, with no DNS records until the first deployment | `.app` works only over HTTPS, and Cloudflare DNS lets Caddy get a certificate for a server that isn't reachable from the internet |
 
 ## Validation

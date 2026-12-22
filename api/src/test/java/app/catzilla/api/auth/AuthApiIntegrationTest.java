@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class AuthApiIntegrationTest {
 
     private static final String PASSWORD = "correct horse battery";
+    private static final AtomicInteger LAST_OCTET = new AtomicInteger();
 
     @LocalServerPort
     int port;
@@ -62,10 +64,10 @@ class AuthApiIntegrationTest {
         register("  " + email.toUpperCase(java.util.Locale.ROOT) + " ", PASSWORD);
 
         ResponseEntity<Map> beforeVerifying = login(email, PASSWORD, null);
-        assertThat(beforeVerifying.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(beforeVerifying.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(beforeVerifying.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
         assertThat(beforeVerifying.getBody())
-                .containsEntry("detail", "Confirm your email with the link we sent you, then sign in.")
+                .containsEntry("detail", "Invalid email or password. If you just signed up, confirm your email first.")
                 .doesNotContainKey("accessToken");
 
         markEmailVerified(email);
@@ -98,14 +100,52 @@ class AuthApiIntegrationTest {
     }
 
     @Test
-    void rejectsDuplicateEmailRegardlessOfCase() {
+    void signingUpWithARegisteredEmailLooksLikeANewSignUpAndChangesNothing() {
         String email = uniqueEmail();
-        register(email, PASSWORD);
+        signedUp(email);
 
-        ResponseEntity<Map> duplicate = register(email.toUpperCase(java.util.Locale.ROOT), PASSWORD);
+        ResponseEntity<Map> duplicate = register(email.toUpperCase(java.util.Locale.ROOT), "another password");
+        ResponseEntity<Map> fresh = register(uniqueEmail(), "another password");
 
-        assertThat(duplicate.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-        assertThat(duplicate.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(duplicate.getStatusCode()).isEqualTo(HttpStatus.CREATED).isEqualTo(fresh.getStatusCode());
+        assertThat(duplicate.getBody()).isNull();
+        assertThat(duplicate.getHeaders().headerNames())
+                .isEqualTo(fresh.getHeaders().headerNames());
+        assertThat(login(email, PASSWORD, null).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(login(email, "another password", null).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void signingInAfterSigningUpDoesNotRevealWhetherTheEmailHadAnAccount() {
+        String registered = uniqueEmail();
+        signedUp(registered);
+        String unregistered = uniqueEmail();
+
+        register(registered, "another password");
+        register(unregistered, "another password");
+        ResponseEntity<Map> registeredLogin = login(registered, "another password", null);
+        ResponseEntity<Map> unregisteredLogin = login(unregistered, "another password", null);
+
+        assertThat(registeredLogin.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(unregisteredLogin.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(registeredLogin.getBody()).isEqualTo(unregisteredLogin.getBody());
+    }
+
+    @Test
+    void tooManySignUpsFromOneIpAreRateLimited() {
+        String ip = uniqueIp();
+        String registered = uniqueEmail();
+        for (int i = 0; i < SignUpRateLimiter.MAX_SIGN_UPS_PER_IP; i++) {
+            // Repeats count too, or the limit itself would tell registered emails apart.
+            assertThat(register(registered, PASSWORD, ip).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        }
+
+        ResponseEntity<Map> blocked = register(uniqueEmail(), PASSWORD, ip);
+
+        assertThat(blocked.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        assertThat(blocked.getHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isNotBlank();
+        assertThat(register(uniqueEmail(), PASSWORD, uniqueIp()).getStatusCode())
+                .isEqualTo(HttpStatus.CREATED);
     }
 
     @Test
@@ -120,7 +160,6 @@ class AuthApiIntegrationTest {
     @Test
     void wrongPasswordAndUnknownEmailGetTheSameAnswer() {
         String email = uniqueEmail();
-        // Not verified yet: "email not verified" is only revealed to someone with the right password.
         register(email, PASSWORD);
 
         ResponseEntity<Map> wrongPassword = login(email, "wrong password!", null);
@@ -129,7 +168,8 @@ class AuthApiIntegrationTest {
         assertThat(wrongPassword.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(unknownEmail.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(wrongPassword.getBody()).isEqualTo(unknownEmail.getBody());
-        assertThat(wrongPassword.getBody()).containsEntry("detail", "Invalid email or password.");
+        assertThat(wrongPassword.getBody())
+                .containsEntry("detail", "Invalid email or password. If you just signed up, confirm your email first.");
     }
 
     @Test
@@ -255,9 +295,16 @@ class AuthApiIntegrationTest {
         assertThat(signedIn.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
+    /** Each sign-up comes from its own IP, so the tests don't use up each other's sign-ups. */
     private ResponseEntity<Map> register(String email, String password) {
+        return register(email, password, uniqueIp());
+    }
+
+    /** The API trusts X-Forwarded-For from a private address, such as Caddy's or this test's. */
+    private ResponseEntity<Map> register(String email, String password, String clientIp) {
         return client.post()
                 .uri("/v1/auth/register")
+                .header("X-Forwarded-For", clientIp)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("email", email, "password", password, "displayName", "Ana"))
                 .retrieve()
@@ -314,6 +361,10 @@ class AuthApiIntegrationTest {
             request = request.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
         }
         return request.retrieve().toEntity(Map.class);
+    }
+
+    private static String uniqueIp() {
+        return "203.0.113." + LAST_OCTET.incrementAndGet();
     }
 
     private static String uniqueEmail() {

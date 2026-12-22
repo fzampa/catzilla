@@ -8,6 +8,7 @@ describe('CheckEmail', () => {
     await render(<CheckEmail email="ana@example.com" onSignIn={onSignIn} />);
 
     expect(screen.getByText('ana@example.com')).toBeOnTheScreen();
+    expect(screen.getByText(/If you already have an account, sign in/)).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Go to sign in' }));
     expect(onSignIn).toHaveBeenCalled();

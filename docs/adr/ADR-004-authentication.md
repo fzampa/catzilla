@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-26
 - **Updated:** 2026-12-20: registering no longer signs in; sign-in requires a verified email (section 6).
+- **Updated:** 2026-12-22: sign-up and sign-in no longer reveal which emails have accounts, and sign-up is rate-limited (section 6).
 
 ## Context
 
@@ -87,9 +88,11 @@ An asymmetric key is chosen over a shared secret (HS256) because only the API ev
 
 Everything else requires a valid access token.
 
-- A failed sign-in always answers **"Invalid email or password"**, whether the email exists or not.
-- **Sign-in requires a verified email** (updated 2026-12-20). With the right password but an unverified email, sign-in answers `403` "Email not verified". This is checked only after the password matches, so it doesn't reveal which emails have accounts. Registering therefore returns no tokens: the person confirms the link, then signs in.
-- Sign-in attempts are **rate-limited** per email and per IP address to slow down password guessing.
+- **No answer reveals whether an email has an account** (updated 2026-12-22):
+  - Registering with an email that already has an account answers `201`, like a new sign-up, and takes about as long. Nothing changes and no link is sent. Once the API sends real email, the owner should get a message saying they already have an account.
+  - A failed sign-in always gets the same `401`, whether the email is unknown, the password is wrong or the email isn't verified. Its message reminds new users to confirm their email.
+- **Sign-in requires a verified email** (updated 2026-12-20). It first answered `403` "Email not verified" when the password was right. That was dropped on 2026-12-22: someone could sign up with another person's email, sign in with the same password, and learn from the `403` or `401` whether the email already had an account. Registering therefore returns no tokens: the person confirms the link, then signs in.
+- Failed sign-ins are **rate-limited** per email and per IP address to slow down password guessing. Sign-ups are rate-limited per IP address, counting every attempt, including those for registered emails.
 - **Refresh token reuse is detected:** if a refresh token that was already exchanged is presented again, someone copied it, so all of that user's refresh tokens are revoked.
 
 ### 7. Storing tokens in the app

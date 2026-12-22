@@ -1,6 +1,7 @@
 package app.catzilla.api.auth;
 
 import app.catzilla.api.auth.AuthService.SignedIn;
+import app.catzilla.api.auth.exception.EmailAlreadyRegisteredException;
 import app.catzilla.api.auth.exception.InvalidRefreshTokenException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -8,6 +9,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -23,21 +26,34 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/auth")
 class AuthController {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+
     static final String REFRESH_COOKIE = "catzilla_refresh";
     private static final String AUTH_PATH = "/v1/auth";
 
     private final AuthService auth;
+    private final SignUpRateLimiter signUpRateLimiter;
     private final Clock clock;
 
-    AuthController(AuthService auth, Clock clock) {
+    AuthController(AuthService auth, SignUpRateLimiter signUpRateLimiter, Clock clock) {
         this.auth = auth;
+        this.signUpRateLimiter = signUpRateLimiter;
         this.clock = clock;
     }
 
-    /** Creates the account and sends a verification link. No tokens: the user signs in after verifying the email. */
+    /**
+     * Creates the account and sends a verification link. No tokens: the user signs in after verifying the email. The
+     * answer is the same when the email already has an account, so it doesn't reveal who uses Catzilla.
+     */
     @PostMapping("/register")
-    ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest body) {
-        auth.register(body.email(), body.password(), body.displayName());
+    ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request) {
+        signUpRateLimiter.recordAttempt(request.getRemoteAddr());
+        try {
+            auth.register(body.email(), body.password(), body.displayName());
+        } catch (EmailAlreadyRegisteredException e) {
+            // Caught here and not in the service, so that its transaction has already rolled back.
+            log.debug("Sign-up for an email that already has an account");
+        }
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 

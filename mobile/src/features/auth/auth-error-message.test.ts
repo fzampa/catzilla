@@ -3,18 +3,11 @@ import { ApiError } from '@/api/client';
 import { authErrorMessage } from './auth-error-message';
 
 describe('authErrorMessage', () => {
-  it("shows the API's message for rejected credentials, duplicates and rate limits", () => {
-    expect(authErrorMessage(new ApiError(401, 'x', 'Invalid email or password.'))).toBe(
-      'Invalid email or password.',
-    );
-    expect(
-      authErrorMessage(new ApiError(409, 'x', 'An account with this email already exists.')),
-    ).toBe('An account with this email already exists.');
-  });
-
-  it('explains that the email has to be confirmed first', () => {
-    const detail = 'Confirm your email with the link we sent you, then sign in.';
-    expect(authErrorMessage(new ApiError(403, 'x', detail))).toBe(detail);
+  it("shows the API's message for a rejected sign-in and rate limits", () => {
+    const rejected = 'Invalid email or password. If you just signed up, confirm your email first.';
+    expect(authErrorMessage(new ApiError(401, 'x', rejected))).toBe(rejected);
+    const limited = 'Too many attempts. Try again later.';
+    expect(authErrorMessage(new ApiError(429, 'x', limited))).toBe(limited);
   });
 
   it('hides server details', () => {

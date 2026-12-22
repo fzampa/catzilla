@@ -64,7 +64,7 @@ class EmailVerificationApiIntegrationTest {
         URI link = sentLink(email);
         assertThat(link.toString()).startsWith("http://localhost:8081/verify-email?token=");
         assertThat(emailVerified(email)).isFalse();
-        assertThat(login(email).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(login(email).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
 
         ResponseEntity<Map> verified = verifyEmail(tokenOf(link));
 
@@ -131,7 +131,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    void sendsNothingWhenSignUpFails() {
+    void sendsNothingWhenTheEmailAlreadyHasAnAccount() {
         String email = uniqueEmail();
         register(email);
 
@@ -142,7 +142,7 @@ class EmailVerificationApiIntegrationTest {
                 .retrieve()
                 .toEntity(Map.class);
 
-        assertThat(duplicate.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(duplicate.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         verify(sender, never()).send(eq(email), eq("Someone else"), any());
     }
 

@@ -5,7 +5,10 @@ import { colors } from '@/ui/theme';
 
 type Props = { email: string; onSignIn: () => void };
 
-/** Shown after sign-up: the account exists, but the email has to be confirmed before signing in. */
+/**
+ * Shown after sign-up. The API answers the same when the email already had an account, so the text covers both cases
+ * without saying which one applies.
+ */
 export function CheckEmail({ email, onSignIn }: Props) {
   return (
     <View style={styles.container}>
@@ -13,10 +16,12 @@ export function CheckEmail({ email, onSignIn }: Props) {
         Check your email
       </Text>
       <Text style={styles.body}>
-        We sent a confirmation link to <Text style={styles.email}>{email}</Text>. Open it to confirm
-        your address, then sign in.
+        If <Text style={styles.email}>{email}</Text> is new to Catzilla, we sent it a confirmation
+        link. Open it to confirm your address, then sign in.
       </Text>
-      <Text style={styles.hint}>The link works for 24 hours.</Text>
+      <Text style={styles.hint}>
+        The link works for 24 hours. If you already have an account, sign in with your password.
+      </Text>
       <Button label="Go to sign in" onPress={onSignIn} />
     </View>
   );

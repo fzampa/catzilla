@@ -20,8 +20,8 @@ Email and password sign-in with JWT access tokens and rotating refresh tokens ([
 
 | Endpoint | Auth | Purpose |
 |---|---|---|
-| `POST /api/v1/auth/register` | public | Create an account (`email`, `password` of 10–128 characters, `displayName`) and send an email verification link. 201 with no body: it doesn't sign in. 409 if the email exists |
-| `POST /api/v1/auth/login` | public | Sign in. 401 "Invalid email or password."; 403 when the password is right but the email isn't verified yet; 429 with `Retry-After` after 5 failures per email or 20 per IP in 15 minutes |
+| `POST /api/v1/auth/register` | public | Create an account (`email`, `password` of 10–128 characters, `displayName`) and send an email verification link. 201 with no body: it doesn't sign in. The answer is the same when the email already has an account, and then nothing changes and no link is sent. 429 with `Retry-After` after 10 sign-ups per IP in 15 minutes |
+| `POST /api/v1/auth/login` | public | Sign in. 401 with one message for an unknown email, a wrong password and an email that isn't verified yet; 429 with `Retry-After` after 5 failures per email or 20 per IP in 15 minutes |
 | `POST /api/v1/auth/refresh` | refresh token | New access and refresh token; the old refresh token can't be reused (reuse signs the user out everywhere) |
 | `POST /api/v1/auth/logout` | refresh token | Ends that session; always 204 |
 | `GET /api/v1/me` | access token | The signed-in user's profile |

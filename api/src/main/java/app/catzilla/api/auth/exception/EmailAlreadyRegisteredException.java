@@ -1,15 +1,12 @@
 package app.catzilla.api.auth.exception;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.ErrorResponseException;
-
-public final class EmailAlreadyRegisteredException extends ErrorResponseException {
+/**
+ * The email already has an account. Not an HTTP error on purpose: the controller answers as if the sign-up had worked,
+ * so nobody can use it to find out which emails have accounts.
+ */
+public final class EmailAlreadyRegisteredException extends RuntimeException {
 
     public EmailAlreadyRegisteredException() {
-        super(
-                HttpStatus.CONFLICT,
-                AuthExceptions.problem(
-                        HttpStatus.CONFLICT, "Email already registered", "An account with this email already exists."),
-                null);
+        super("Email already registered");
     }
 }

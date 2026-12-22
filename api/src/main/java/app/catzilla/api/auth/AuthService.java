@@ -2,7 +2,6 @@ package app.catzilla.api.auth;
 
 import app.catzilla.api.auth.RefreshTokenService.IssuedRefreshToken;
 import app.catzilla.api.auth.exception.EmailAlreadyRegisteredException;
-import app.catzilla.api.auth.exception.EmailNotVerifiedException;
 import app.catzilla.api.auth.exception.InvalidCredentialsException;
 import app.catzilla.api.auth.exception.InvalidRefreshTokenException;
 import app.catzilla.api.emailverification.EmailVerificationService;
@@ -62,10 +61,15 @@ class AuthService {
     /**
      * Creates the account and sends an email verification link. It doesn't sign in: the user signs in once the email is
      * verified.
+     *
+     * @throws EmailAlreadyRegisteredException when the email has an account. Callers must not pass this on to the
+     *     client.
      */
     @Transactional
     void register(String email, String password, String displayName) {
         String normalizedEmail = EmailAddresses.normalize(email);
+        // Hashed even when the email is taken: hashing is slow, so skipping it would show in the response time.
+        String passwordHash = passwordEncoder.encode(password);
         if (users.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyRegisteredException();
         }
@@ -77,7 +81,7 @@ class AuthService {
             // Another registration with the same email won the race.
             throw new EmailAlreadyRegisteredException();
         }
-        credentials.save(new PasswordCredential(user.getId(), passwordEncoder.encode(password), now));
+        credentials.save(new PasswordCredential(user.getId(), passwordHash, now));
         emailVerification.createLinkFor(user);
     }
 
@@ -90,14 +94,13 @@ class AuthService {
         Optional<PasswordCredential> credential = user.flatMap(found -> credentials.findById(found.getId()));
         String hash = credential.map(PasswordCredential::passwordHash).orElse(timingDummyHash);
         boolean matches = passwordEncoder.matches(password, hash) && credential.isPresent();
-        if (!matches || user.isEmpty()) {
+        // An unverified email gets the same answer as a wrong password. Otherwise, signing up with someone's email and
+        // then signing in with the same password would reveal whether the email already had an account.
+        if (!matches || user.isEmpty() || !user.get().isEmailVerified()) {
             rateLimiter.recordFailure(normalizedEmail, clientIp);
             throw new InvalidCredentialsException();
         }
         rateLimiter.recordSuccess(normalizedEmail);
-        if (!user.get().isEmailVerified()) {
-            throw new EmailNotVerifiedException();
-        }
 
         if (passwordEncoder.upgradeEncoding(hash)) {
             credential.get().replaceHash(passwordEncoder.encode(password), clock.instant());

@@ -76,6 +76,7 @@ Choices that are too small for an ADR. Don't reverse one without asking.
 |---|---|
 | The API logs through SLF4J with Logback, not Log4j 2 | It is Spring Boot's default, and a small API doesn't need Log4j 2's extra speed |
 | A verification link opens a page in the app, which then calls the API with a POST | Email scanners open links in advance and would use up a link that went straight to the API |
+| Sign-up and sign-in never say whether an email has an account or is only unverified | Anyone could otherwise test which people use Catzilla ([ADR-004](docs/adr/ADR-004-authentication.md), section 6) |
 | CSRF protection is off in the API | Requests carry a Bearer token, and the refresh cookie is `SameSite=Strict` and limited to `/api/v1/auth` |
 | A feature's exceptions can go in an `exception` package inside it, as in `auth` | Keeps a large feature package readable |
 | Dependabot doesn't update Expo-managed packages, or ESLint and Jest to a new major version | They must match the Expo SDK; TypeScript 7 and ESLint 10 broke linting |

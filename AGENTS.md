@@ -24,6 +24,7 @@ Read the guide for the folder you are changing before you edit it.
 
 - Before changing files, inspect the existing project structure and follow its established conventions.
 - Prefer small, focused changes. Keep the app running on web and native platforms.
+- Keep PRs small enough to test and review: aim for fewer than 20 changed files. Before starting a larger feature, split it into steps that each work on their own and get their own PR, for example the API first and then the app. When a change can't reasonably be split, say why in the PR description.
 - Keep each project's toolchain inside its folder. Do not add a root `package.json`, JS workspaces or a root build tool without an ADR.
 - An API change and its `contracts/openapi.yaml` update go in the same change. Regenerate the spec with `./gradlew updateContract` from `api/`; never edit it by hand.
 - Keep business rules and data access independent of UI where practical; avoid adding abstraction without a concrete reuse need.

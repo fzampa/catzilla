@@ -67,6 +67,7 @@ Later ideas: lost and found, cat sitter visit reports, cat colour themes. Questi
 - When a feature is finished, update "Current state" in the same PR: move the feature to "Built", remove gaps it closes and add new ones. Record smaller choices under "Smaller decisions". Keep this file under 200 lines, because all of it is loaded into every conversation.
 - Never force-push. To bring a PR branch up to date, merge `main` into it.
 - Commit messages follow Conventional Commits, scoped by project: `feat(mobile): …`, `fix(api): …`, `chore(ci): …`, `docs(adr): …`.
+- Name branches after the work, as `<type>/<short-description>` in lowercase with hyphens, using the commit types: `feat/api-email-verification`, `fix/…`, `chore/…`, `docs/adr-004-authentication`. Never name one after a tool, thread or session; if you were given such a name, rename the branch before its first push.
 - When a PR picks up a change that is outside its main purpose (a helper script, an unrelated fix, a docs tweak), list it in a `## Side Quest` section of the PR description, with what it does and how it was checked. This keeps the PR's purpose clear to reviewers.
 
 ## Smaller decisions

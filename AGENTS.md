@@ -20,6 +20,37 @@ Read the guide for the folder you are changing before you edit it.
 - A public, search-indexed website is not currently a requirement. Do not add SEO or public-site infrastructure without a product reason.
 - **The Home is the tenant boundary.** All cat data belongs to one Home. Everyone is a user; "home member" and "cat sitter" (time-limited) are roles a user has per Home, one role per Home. A user can be a member of several Homes and a sitter for others at the same time. Model this as a user–Home membership with a role, not as user types. Scope every query and every authorization check to the Home; never return data just because the user is logged in. Follow [ADR-003](docs/adr/ADR-003-multi-tenancy-users-and-roles.md): the Home ID goes in the path (`/api/v1/homes/{homeId}/...`), the user comes only from the authenticated identity (never a client-supplied ID), and every Home request goes through the membership check.
 
+- **Sign-in** is email and password with JWTs issued by this API. Follow [ADR-004](docs/adr/ADR-004-authentication.md) for tokens, where the app stores them, and the plan for Google and Apple sign-in.
+
+## Current state
+
+Last updated: 2026-12-22. Check the code when this section and the code disagree, and correct this section.
+
+**Built**
+
+- API: register, sign in, refresh and sign out, `GET /v1/me`, and email verification links that are written to the API log instead of emailed.
+- App: welcome, create account and sign-in screens, a "check your email" step, and a placeholder signed-in page.
+- Home-network deployment files in `infra/`. The first deployment hasn't happened yet.
+
+**Next, in order**
+
+1. Finish email verification: an endpoint to request a new link (rate-limited, cancels older links), then the app's `/verify-email` page, then a real email sender.
+2. Internationalization of the app and API: Portuguese, English and German.
+3. Homes with members and roles. These are the first protected screens, so the app also needs to refresh an expired access token and retry once.
+4. Invite people to a Home by link.
+5. Cats and their profiles, including allergies.
+6. Feeding schedules.
+7. Feeding logs, which complete the first version.
+8. Landing page.
+
+Later ideas: lost and found, cat sitter visit reports, cat colour themes. Questions to settle before building a feature are in the [product vision](docs/product-vision.md#open-questions).
+
+**Known gaps**
+
+- A new account can't sign in if its verification link expires or is lost, because there is no way to request another one yet.
+- The app has only been tried on the web, never on iOS or Android.
+- There is no password reset, and no way to change an email or password.
+
 ## Working principles
 
 - Before changing files, inspect the existing project structure and follow its established conventions.
@@ -31,8 +62,24 @@ Read the guide for the folder you are changing before you edit it.
 - Preserve types. Avoid `any` in TypeScript unless an external boundary makes it necessary and the reason is documented.
 - Do not add credentials, secrets, or private home-network details (IPs, host names) to source control. Use the `.env.example` files as templates.
 - For architectural decisions that affect future work, add a numbered ADR under `docs/adr/` and link it from this file.
+- When a feature is finished, update "Current state" in the same PR: move the feature to "Built", remove gaps it closes and add new ones. Record smaller choices under "Smaller decisions". Keep this file under 200 lines, because all of it is loaded into every conversation.
+- Never force-push. To bring a PR branch up to date, merge `main` into it.
 - Commit messages follow Conventional Commits, scoped by project: `feat(mobile): …`, `fix(api): …`, `chore(ci): …`, `docs(adr): …`.
 - When a PR picks up a change that is outside its main purpose (a helper script, an unrelated fix, a docs tweak), list it in a `## Side Quest` section of the PR description, with what it does and how it was checked. This keeps the PR's purpose clear to reviewers.
+
+## Smaller decisions
+
+Choices that are too small for an ADR. Don't reverse one without asking.
+
+| Decision | Reason |
+|---|---|
+| The API logs through SLF4J with Logback, not Log4j 2 | It is Spring Boot's default, and a small API doesn't need Log4j 2's extra speed |
+| A verification link opens a page in the app, which then calls the API with a POST | Email scanners open links in advance and would use up a link that went straight to the API |
+| CSRF protection is off in the API | Requests carry a Bearer token, and the refresh cookie is `SameSite=Strict` and limited to `/api/v1/auth` |
+| A feature's exceptions can go in an `exception` package inside it, as in `auth` | Keeps a large feature package readable |
+| Dependabot doesn't update Expo-managed packages, or ESLint and Jest to a new major version | They must match the Expo SDK; TypeScript 7 and ESLint 10 broke linting |
+| `expo-doctor` stays a failing check in CI for now | It can fail a PR that didn't change any Expo package when Expo publishes patches; fix it with `npx expo install --check` in `mobile/` |
+| `catzilla.app` is registered at Cloudflare, with no DNS records until the first deployment | `.app` works only over HTTPS, and Cloudflare DNS lets Caddy get a certificate for a server that isn't reachable from the internet |
 
 ## Validation
 

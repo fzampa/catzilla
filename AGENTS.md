@@ -81,7 +81,7 @@ Choices that are too small for an ADR. Don't reverse one without asking.
 | A feature's exceptions can go in an `exception` package inside it, as in `auth` | Keeps a large feature package readable |
 | Dependabot doesn't update Expo-managed packages, or ESLint and Jest to a new major version | They must match the Expo SDK; TypeScript 7 and ESLint 10 broke linting |
 | `expo-doctor` stays a failing check in CI for now | It can fail a PR that didn't change any Expo package when Expo publishes patches; fix it with `npx expo install --check` in `mobile/` |
-| The logo is a white cat beside Berlin's TV tower, on dark green (`#0B5D51`) with pink (`#FF8FA3`) | Chosen by Felipe from three options; the app still has Expo's default icon and blue and should adopt it |
+| The logo is a tuxedo cat beside Berlin's TV tower, in front of a full moon, on dark green (`#0B5D51`) with pink (`#FF8FA3`) | Chosen by Felipe; the app still has Expo's default icon and blue and should adopt it |
 | `catzilla.app` is registered at Cloudflare, with no DNS records until the first deployment | `.app` works only over HTTPS, and Cloudflare DNS lets Caddy get a certificate for a server that isn't reachable from the internet |
 
 ## Validation

@@ -178,6 +178,7 @@ ul {
   bottom: calc(-20 * var(--u));
   left: 0;
   width: 100%;
+  overflow: visible;
 }
 
 .phone {

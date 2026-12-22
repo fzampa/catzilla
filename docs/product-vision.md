@@ -10,7 +10,7 @@ Catzilla helps people look after their cats together. It tracks each cat's healt
 4. Inside the Home they register the **cats**, who are members of the family.
 5. Each cat has a profile and a **feeding schedule**.
 6. Later, a **cat sitter** can be given temporary access to look after the Home's cats.
-7. When someone records a feeding or a note, the other people in the Home get a **notification**, for example *"Garfield ate 10 g of dry food"*.
+7. When someone records a feeding or a note, the other people in the Home get a **notification**, for example *"Cazé ate 10 g of dry food"*.
 
 ## Concepts
 

@@ -10,7 +10,7 @@ A single static page with one job: collecting early-access emails. People can't 
 ## Page content
 
 1. **Hero:** "Look after your cats, together." Below it, one line on shared feeding, health and weight tracking, an email field, and a phone mockup of the feeding timeline.
-2. **The problem:** "Did anyone feed the cat?" Show the answer as a notification: *"Garfield ate 10 g of dry food."*
+2. **The problem:** "Did anyone feed the cat?" Show the answer as a notification: *"Cazé ate 10 g of dry food."*
 3. **How it works:** create a Home, invite your people, add your cats.
 4. **Features:** feeding schedule and log, cat profiles, and weight history. Label cat sitter access, diary notes and notifications "coming later", in line with the [product vision](product-vision.md).
 5. **Close:** a short FAQ (price, platforms, privacy), the email field again, and a privacy policy link.

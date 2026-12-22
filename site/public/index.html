@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catzilla: look after your cats, together</title>
+    <meta
+      name="description"
+      content="Catzilla shares feeding times, health notes and weight between everyone who looks after your cats. Early access is coming."
+    />
+    <meta name="theme-color" content="#0B5D51" />
+    <link rel="canonical" href="https://catzilla.app/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://catzilla.app/" />
+    <meta property="og:title" content="Look after your cats, together" />
+    <meta property="og:description" content="Feeding times, health and weight, shared with everyone at home." />
+    <meta property="og:image" content="https://catzilla.app/link-preview.png" />
+    <meta property="og:image:alt" content="A giant white cat sitting over Berlin, next to the words Catzilla: look after your cats, together" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div class="hero">
+      <header class="wrap brand">
+        <img src="/logo.svg" alt="" width="44" height="44" />
+        <span>Catzilla</span>
+      </header>
+
+      <main class="wrap hero-grid">
+        <div class="pitch">
+          <h1>Look after your cats, together.</h1>
+          <p class="lead">Shared feeding times, health notes and weight, so everyone at home knows how the cats are doing.</p>
+          <form class="signup" method="post" data-signup>
+            <label for="email-top">Email address</label>
+            <div class="row">
+              <input id="email-top" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+              <button type="submit">Get early access</button>
+            </div>
+            <p class="note" role="status">Catzilla isn’t open yet. We’ll write when it is.</p>
+          </form>
+        </div>
+
+        <div class="scene">
+          <!-- The cat from the logo, large enough to look over the phone. -->
+          <svg class="cat" viewBox="60 30 420 560" aria-hidden="true">
+            <path d="M66 468h408v122H66z" fill="#0C322C" />
+            <g fill="#0C322C">
+              <path d="M395 470 400 170h8l5 300z" />
+              <circle cx="404" cy="254" r="31.5" />
+              <path d="M401.5 104h5v90h-5z" />
+            </g>
+            <rect x="378.5" y="249.5" width="51" height="9" rx="2" fill="#FF8FA3" />
+            <path d="M292 446Q470 470 452 372 440 318 372 342" fill="none" stroke="#FFF" stroke-width="40" stroke-linecap="round" />
+            <path d="M88 470Q80 330 146 272H300Q366 340 352 470z" fill="#FFF" />
+            <path d="M94 192 88 62Q90 44 106 54L172 98Q218 88 264 98L330 54Q346 44 348 62L342 192Q346 304 218 308 90 304 94 192z" fill="#FFF" />
+            <path d="M112 116 110 82 144 104zM324 116 326 82 292 104z" fill="#FF8FA3" />
+            <g class="eyes" fill="#0C322C">
+              <ellipse cx="164" cy="190" rx="16" ry="23" />
+              <ellipse cx="272" cy="190" rx="16" ry="23" />
+            </g>
+            <path d="M202 228h32q7 0 2 6l-14 15q-4 4-8 0l-14-15q-5-6 2-6z" fill="#FF8FA3" />
+          </svg>
+
+          <div class="phone" role="img" aria-label="Example of the feeding timeline: Garfield had 10 grams of dry food at 07:00 and 20 grams of wet food at 09:00. Dry food with a spoon of water is next, at 12:00.">
+            <div aria-hidden="true">
+              <p class="phone-title">Garfield <span>Today</span></p>
+              <ol class="timeline">
+                <li class="done"><time>07:00</time><b>10 g dry food</b><small>Given by Ana</small></li>
+                <li class="done"><time>09:00</time><b>20 g wet food</b><small>Given by Bruno</small></li>
+                <li class="next"><time>12:00</time><b>10 g dry food</b><small>With a spoon of water</small></li>
+              </ol>
+            </div>
+          </div>
+          <div class="paws" aria-hidden="true"><i></i><i></i></div>
+        </div>
+      </main>
+
+      <svg class="skyline" viewBox="0 0 1600 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path
+          fill="#0C322C"
+          d="M0 150V84h58V58h64v40h46V72h30V44h52v52h70V66h84v36h40V80h66V52h44v44h72V74h60v30h96V86h70v18h88V78h58v26h92V88h64V60h50v40h78V70h62v28h50V48h56v44h74V76h76v74z"
+        />
+        <g fill="#FF8FA3">
+          <path d="M74 72h8v10h-8zM210 60h8v10h-8zM230 80h8v10h-8zM344 82h8v10h-8zM518 66h8v10h-8zM640 88h8v10h-8zM1330 62h8v10h-8zM1350 82h8v10h-8z" />
+        </g>
+      </svg>
+    </div>
+
+    <section class="wrap problem">
+      <h2>“Did anyone feed the cat?”</h2>
+      <div>
+        <div class="notification">
+          <img src="/logo.svg" alt="" width="40" height="40" />
+          <p><b>Catzilla</b> <span>now</span><br />Garfield ate 10 g of dry food.</p>
+        </div>
+        <p>Two breakfasts for one cat, or none at all. Once a meal is logged, everyone at home can see it.</p>
+      </div>
+    </section>
+
+    <section class="how">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li>
+            <h3>Create a Home</h3>
+            <p>One place for your household and its cats.</p>
+          </li>
+          <li>
+            <h3>Invite your people</h3>
+            <p>Send a link to your partner, flatmate or family.</p>
+          </li>
+          <li>
+            <h3>Add your cats</h3>
+            <p>What they eat, how much, and when.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap features">
+      <h2>What we’re building first</h2>
+      <div class="feature-grid">
+        <article class="wide">
+          <div>
+            <h3>Feeding schedule and log</h3>
+            <p>Plan each cat’s meals for the day. Tick one off, and the others see who gave it and when.</p>
+          </div>
+          <ul class="ticks" aria-hidden="true">
+            <li class="on">07:00</li>
+            <li class="on">09:00</li>
+            <li>12:00</li>
+            <li>18:00</li>
+          </ul>
+        </article>
+        <article>
+          <h3>Cat profiles</h3>
+          <p>Allergies, usual food and daily amount, ready for whoever is feeding.</p>
+          <dl aria-hidden="true">
+            <div><dt>Allergy</dt><dd>Chicken</dd></div>
+            <div><dt>Per day</dt><dd>40 g</dd></div>
+          </dl>
+        </article>
+        <article>
+          <h3>Weight history</h3>
+          <p>See a slow change before it becomes a problem.</p>
+          <svg viewBox="0 0 280 84" aria-hidden="true">
+            <path d="M6 20 60 26 114 22 168 38 222 48 270 58" fill="none" stroke="#0B5D51" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="270" cy="58" r="7" fill="#FF8FA3" stroke="#0B5D51" stroke-width="3" />
+          </svg>
+        </article>
+      </div>
+      <div class="later">
+        <h3>Coming later</h3>
+        <ul>
+          <li>Time-limited access for a cat sitter</li>
+          <li>Diary notes</li>
+          <li>Notifications</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap faq">
+      <h2>Questions</h2>
+      <div>
+        <details>
+          <summary>What will it cost?</summary>
+          <p>We haven’t decided yet. We’ll say so clearly before anyone has to pay for anything.</p>
+        </details>
+        <details>
+          <summary>Which phones does it work on?</summary>
+          <p>It starts as a web app made for phones, so it opens in the browser. iPhone and Android apps are planned after that.</p>
+        </details>
+        <details>
+          <summary>Who can see my cats’ data?</summary>
+          <p>Only the people in your Home. Each Home is kept separate from every other one.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="close">
+      <div class="wrap">
+        <h2>Be there when it opens.</h2>
+        <form class="signup" method="post" data-signup>
+          <label for="email-bottom">Email address</label>
+          <div class="row">
+            <input id="email-bottom" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+            <button type="submit">Get early access</button>
+          </div>
+          <p class="note" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        Made with
+        <svg class="heart" viewBox="0 0 24 24" role="img" aria-label="love">
+          <path d="M12 21.3 10.6 20C5.4 15.3 2 12.2 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.100C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.500c0 3.7-3.4 6.8-8.6 11.500z" />
+        </svg>
+        in Berlin
+      </p>
+    </footer>
+
+    <script src="/signup.js" defer></script>
+  </body>
+</html>

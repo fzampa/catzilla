@@ -1,0 +1,3 @@
+# Keep the workers.dev test address out of search engines. catzilla.app is not affected.
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

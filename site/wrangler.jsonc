@@ -1,0 +1,19 @@
+{
+  // Gives editors autocomplete and validation for this file. Not used when deploying.
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+
+  // The Worker's name in Cloudflare, and the first part of its workers.dev address.
+  "name": "catzilla-site",
+
+  // Which version of Cloudflare's runtime behaviour to use. Change it on purpose, not routinely.
+  "compatibility_date": "2026-12-01",
+
+  // Publish this folder exactly as it is. There is no build step.
+  "assets": {
+    "directory": "./public"
+  },
+
+  // Serve the site at a test address, https://catzilla-site.<account>.workers.dev.
+  // catzilla.app is not attached yet: see "Before publishing" in README.md.
+  "workers_dev": true
+}

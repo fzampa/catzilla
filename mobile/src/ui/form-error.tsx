@@ -1,12 +1,13 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { colors } from './theme';
+import { Text } from './text';
+import { colors, radius } from './theme';
 
 /** A message about the whole form, such as a rejected sign-in. */
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <Text accessibilityRole="alert" style={styles.error}>
+    <Text variant="caption" tone="error" accessibilityRole="alert" style={styles.error}>
       {message}
     </Text>
   );
@@ -15,10 +16,8 @@ export function FormError({ message }: { message: string | null }) {
 const styles = StyleSheet.create({
   error: {
     padding: 12,
-    borderRadius: 10,
+    borderRadius: radius.control,
     overflow: 'hidden',
     backgroundColor: colors.errorSurface,
-    color: colors.error,
-    fontSize: 15,
   },
 });

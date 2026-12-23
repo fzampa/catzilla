@@ -1,16 +1,18 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
-import { colors } from './theme';
+import { Text } from './text';
+import { colors, radius } from './theme';
 
 type Props = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  /** One `primary` button per page. `secondary` is outlined; use `secondaryOnBrand` on green. */
+  variant?: keyof typeof variants;
   busy?: boolean;
 };
 
 export function Button({ label, onPress, variant = 'primary', busy = false }: Props) {
-  const primary = variant === 'primary';
+  const { idle, pressed: pressedStyle, color } = variants[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -18,18 +20,12 @@ export function Button({ label, onPress, variant = 'primary', busy = false }: Pr
       accessibilityState={{ busy, disabled: busy }}
       disabled={busy}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        primary ? styles.primary : styles.secondary,
-        pressed && (primary ? styles.primaryPressed : styles.secondaryPressed),
-      ]}
+      style={({ pressed }) => [styles.button, idle, pressed && pressedStyle]}
     >
       {busy ? (
-        <ActivityIndicator color={primary ? '#FFFFFF' : colors.brand} />
+        <ActivityIndicator color={color} />
       ) : (
-        <Text style={[styles.label, primary ? styles.primaryLabel : styles.secondaryLabel]}>
-          {label}
-        </Text>
+        <Text style={[styles.label, { color }]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -37,17 +33,27 @@ export function Button({ label, onPress, variant = 'primary', busy = false }: Pr
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 50,
-    borderRadius: 12,
+    minHeight: 52,
+    borderRadius: radius.control,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 22,
   },
-  primary: { backgroundColor: colors.brand },
-  primaryPressed: { backgroundColor: colors.brandPressed },
-  secondary: { backgroundColor: colors.background, borderWidth: 1.5, borderColor: colors.brand },
-  secondaryPressed: { backgroundColor: colors.surface },
-  label: { fontSize: 17, fontWeight: '600' },
-  primaryLabel: { color: '#FFFFFF' },
-  secondaryLabel: { color: colors.brand },
+  label: { fontSize: 18, fontWeight: '700' },
+  primary: { backgroundColor: colors.accent },
+  primaryPressed: { backgroundColor: colors.accentPressed },
+  secondary: { borderWidth: 2, borderColor: colors.brand },
+  secondaryPressed: { backgroundColor: colors.subtle },
+  secondaryOnBrand: { borderWidth: 2, borderColor: colors.textOnBrandMuted },
+  secondaryOnBrandPressed: { backgroundColor: colors.brandPressed },
 });
+
+const variants = {
+  primary: { idle: styles.primary, pressed: styles.primaryPressed, color: colors.text },
+  secondary: { idle: styles.secondary, pressed: styles.secondaryPressed, color: colors.brand },
+  secondaryOnBrand: {
+    idle: styles.secondaryOnBrand,
+    pressed: styles.secondaryOnBrandPressed,
+    color: colors.textOnBrand,
+  },
+};

@@ -16,6 +16,19 @@ Repo-wide rules are in [../AGENTS.md](../AGENTS.md). The first target is the web
 - **Formatting** is Prettier (`.prettierrc.json`); ESLint uses `eslint-config-expo` with `eslint-config-prettier`.
 - Before finishing, run `npm run check`. Also run `npm run build:web` when routing, config or dependencies change.
 
+## Visual style
+
+The app looks like the public landing page in `site/`. This applies to every new or changed screen.
+
+- **Source:** the palette, typeface and shapes come from `site/public/styles.css`. `src/ui/theme.ts` holds the app's copy. Don't write hex values, font names or corner radii in screens and features; use `colors`, `radius` and the components in `src/ui/`.
+- **Text:** use `Text` from `@/ui/text`, not React Native's, which falls back to the system font. Pick a `variant` (`display`, `title`, `lead`, `body`, `label`, `caption`) and a `tone`. Headings are extra bold with tight letter spacing.
+- **Pages:** a green (`brand`) header with the logo and name, then a pale (`background`) page that starts with a `title`. Group content in a white `Card`. A full green page (`<Screen tone="brand">`) is for welcome moments, not for everyday screens.
+- **Buttons:** one pink `primary` button per page for the main action, with dark text, never white. Everything else is `secondary`, or `secondaryOnBrand` on green.
+- **Colour use:** pink is for actions and small highlights, mint (`subtle`) for finished or quiet items. Errors use `error`, never the brand pink. Keep text at a contrast of at least 4.5:1.
+- **Drawings:** flat shapes in the palette, based on the logo: the tuxedo cat, the moon, the TV tower and the skyline.
+- **Font:** `assets/fonts/BricolageGrotesque.ttf` is the landing page's variable font converted from WOFF2 to TTF, because Expo supports only TTF and OTF on every platform. It has only Latin characters, which cover English, German and Portuguese.
+- **Icons:** the PNG icons and splash image are drawn from `site/public/logo.svg` and `favicon.svg`. Redo them if the logo changes. The SVGs in `assets/images/` use `<ellipse>` for the eyes, because iOS can draw compact arc paths wrongly.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:

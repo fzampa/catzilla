@@ -2,7 +2,7 @@ import { ApiError } from '@/api/client';
 
 const peopleReadableStatuses = new Set([401, 403, 409, 429]);
 
-/** A message for a failed sign-in or sign-up that the user can act on. */
+/** A message for a failed sign-in, sign-up or password reset that the user can act on. */
 export function authErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     // These carry a message written for people (see the API's auth exceptions), such as

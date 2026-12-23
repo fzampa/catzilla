@@ -70,6 +70,9 @@ function RootStack() {
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="home" options={{ title: 'Catzilla' }} />
       </Stack.Protected>
+      {/* A reset link, and asking for another one, work whether or not someone is signed in. */}
+      <Stack.Screen name="forgot-password" options={{ title: 'Forgot password' }} />
+      <Stack.Screen name="reset-password" options={{ title: 'New password' }} />
     </Stack>
   );
 }

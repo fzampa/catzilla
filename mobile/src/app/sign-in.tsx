@@ -21,6 +21,11 @@ export default function SignInScreen() {
       </View>
       <Card>
         <SignInForm onSubmit={signIn} />
+        <Text variant="caption" style={styles.switch}>
+          <Link href="/forgot-password" style={styles.link}>
+            Forgot your password?
+          </Link>
+        </Text>
       </Card>
       <Text variant="caption" tone="muted" style={styles.switch}>
         New to Catzilla?{' '}

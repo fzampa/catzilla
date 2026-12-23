@@ -30,8 +30,8 @@ Last updated: 2026-12-23. Check the code when this section and the code disagree
 
 **Built**
 
-- API: register, sign in, refresh and sign out, `GET /v1/me`, and email verification links that are written to the API log instead of emailed.
-- App: welcome, create account and sign-in screens, a "check your email" step, and a placeholder signed-in page, in the landing page's visual style with the Catzilla icon and splash screen.
+- API: register, sign in, refresh and sign out, `GET /v1/me`, and email verification links and password reset links. Both links are written to the API log instead of emailed.
+- App: welcome, create account and sign-in screens, a "check your email" step, forgot password and choose a new password, and a placeholder signed-in page, in the landing page's visual style with the Catzilla icon and splash screen.
 - Landing page in `site/`, served at `catzilla.app` and `www.catzilla.app`. It should stay behind a Cloudflare Access login until the imprint and privacy policy are finished. Its email form says sign-ups aren't open, because nothing stores the addresses.
 - Home-network deployment files in `infra/`. The first deployment hasn't happened yet.
 
@@ -50,9 +50,9 @@ Later ideas: lost and found, cat sitter visit reports, cat colour themes. Questi
 
 **Known gaps**
 
-- A new account can't sign in if its verification link expires or is lost, because there is no way to request another one yet.
+- A new account whose verification link expired or was lost can't request another one yet. Resetting the password works around it, because a reset link also verifies the email.
 - The app has only been tried on the web, never on iOS or Android.
-- There is no password reset, and no way to change an email or password.
+- A signed-in user can't change their email or password; for the password they can sign out and use "Forgot your password?".
 
 ## Working principles
 
@@ -79,6 +79,7 @@ Choices that are too small for an ADR. Don't reverse one without asking.
 |---|---|
 | The API logs through SLF4J with Logback, not Log4j 2 | It is Spring Boot's default, and a small API doesn't need Log4j 2's extra speed |
 | A verification link opens a page in the app, which then calls the API with a POST | Email scanners open links in advance and would use up a link that went straight to the API |
+| Asking for a password reset link gives the same answer whether or not the email has an account | Unlike sign-up, nobody needs to be told, and it follows the sign-in message |
 | CSRF protection is off in the API | Requests carry a Bearer token, and the refresh cookie is `SameSite=Strict` and limited to `/api/v1/auth` |
 | A feature's exceptions can go in an `exception` package inside it, as in `auth` | Keeps a large feature package readable |
 | Dependabot doesn't update Expo-managed packages, or ESLint and Jest to a new major version | They must match the Expo SDK; TypeScript 7 and ESLint 10 broke linting |

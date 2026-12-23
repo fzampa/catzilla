@@ -1,6 +1,6 @@
 # Landing page for catzilla.app
 
-- **Status:** Proposal. The page content is the agreed starting point; the visual direction and technical choices are recommendations, not decisions yet.
+- **Status:** In progress. The page is built in [`site/`](../site/README.md) but not published. [ADR-006](adr/ADR-006-public-landing-page.md) records why it exists and the decisions on code, hosting and domains. The choices for sign-ups and email below are still recommendations.
 - **Date:** 2026-12-22
 
 ## Goal
@@ -18,24 +18,19 @@ A single static page with one job: collecting early-access emails. People can't 
 ## Visual direction
 
 - Lean into the name: a giant cat looming over a tiny city, with calm, practical copy.
-- The app icon and splash colours look like Expo's defaults. Choose a logo and palette first, and use them in the app too.
+- The logo and palette are chosen (see "Smaller decisions" in [AGENTS.md](../AGENTS.md)). The app still has Expo's default icon and colours and should adopt them.
 
-## Technical recommendations
+## Technical choices
 
-- **Code:** plain HTML and CSS, or Astro if more pages are expected, in a new `site/` folder with its own toolchain. Not Expo: the web export is a single-page app, which is slower to load and weaker for SEO and link previews.
-- **Hosting:** Cloudflare, where `catzilla.app` is registered. The domain has no address record yet.
+Decided in [ADR-006](adr/ADR-006-public-landing-page.md): plain HTML and CSS in `site/`, hosted on Cloudflare, with `catzilla.app` for this page and `app.catzilla.app` reserved for the app.
+
+Still open:
+
 - **Signups:** a small Cloudflare Worker with a D1 database, or a hosted email form for less maintenance. Either way, include consent text and spam protection.
 - **Email:** use one provider for waitlist emails and the app's planned verification emails.
-- **Domains:** `catzilla.app` for this page; reserve `app.catzilla.app` for the product, with its API under `/api` on the same origin.
 
-## Before building
+## Remaining steps
 
-- [AGENTS.md](../AGENTS.md) says not to add public-site infrastructure without a product reason. If the page goes ahead, record the reason (for example, validating demand before the native apps) in a short ADR and update that line.
-- Decide where this fits among the current next steps: resending verification links, the `/verify-email` page, a real email sender, then Homes.
-
-## Suggested order
-
-1. Choose the logo and palette.
-2. Build the page locally with sample cat data in the mockup, and review it on phone and desktop.
-3. Add signups and the privacy policy.
-4. Connect the domain and publish.
+1. Deploy to a `workers.dev` test address and review the page on phone and desktop.
+2. Add signups and the privacy policy.
+3. Connect `catzilla.app` and publish.

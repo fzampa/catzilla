@@ -27,6 +27,8 @@ npm run deploy
 
 `npm run check` prepares a deploy without publishing it. Signing in is needed once per computer. `npm run deploy` publishes to the `workers.dev` test address and prints it. `catzilla.app` isn't attached yet.
 
+`npm run deploy` stops while a page still has a `[Placeholder]`. Always deploy with it, because `npx cf deploy` skips that check.
+
 `npm run dev` serves the page the way Cloudflare does, including `_headers`.
 
 ## Files
@@ -43,6 +45,7 @@ npm run deploy
 | `public/apple-touch-icon.png`, `link-preview.png` | Drawn from the logo; redo them if it changes |
 | `public/_headers` | Keeps the `workers.dev` test address out of search engines |
 | `public/fonts/` | Bricolage Grotesque with its licence. Served from here so visitors' browsers don't contact a font service |
+| `check-placeholders.js` | Stops `npm run deploy` while a page has placeholders |
 | `cloudflare.config.ts` | The Worker's name and settings in Cloudflare |
 | `wrangler.config.ts` | Tells Wrangler, which `cf` uses to build the site, which folder to publish |
 

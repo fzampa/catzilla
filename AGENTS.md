@@ -43,7 +43,7 @@ Last updated: 2026-12-22. Check the code when this section and the code disagree
 5. Cats and their profiles, including allergies.
 6. Feeding schedules.
 7. Feeding logs, which complete the first version.
-8. Landing page: email sign-ups with a privacy policy, then publish it on `catzilla.app` ([plan](docs/landing-page.md)).
+8. Landing page: service address and contact email to finish the imprint and privacy policy, then email sign-ups, then publish it on `catzilla.app` ([steps](docs/landing-page.md#remaining-steps)).
 
 Later ideas: lost and found, cat sitter visit reports, cat colour themes. Questions to settle before building a feature are in the [product vision](docs/product-vision.md#open-questions).
 

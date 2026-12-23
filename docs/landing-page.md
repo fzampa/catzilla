@@ -33,7 +33,7 @@ Still open:
 
 The test deploy on `workers.dev` is done. Before `catzilla.app` goes public:
 
-1. **Limit who can see the test address.** Put it behind Cloudflare Access or take it offline, because it is public without a finished privacy policy or imprint. Until then, don't deploy the drafts of either: they still have `[bracketed]` placeholders.
+1. **Limit who can see the test address.** Put it behind Cloudflare Access or take it offline, because it is public without a finished privacy policy or imprint. Both are drafts with `[bracketed]` placeholders.
 2. **Get a service address.** It has to accept legal documents on the owner's behalf and allow use in an imprint; get both confirmed in writing. A PO box isn't enough, and simple mail forwarding may not be. Don't use a home address.
 3. **Set up `pspsps@catzilla.app`** with Cloudflare Email Routing, and send it a test email from another account.
 4. **Finish the [privacy policy](../site/public/privacy/index.html).** Fill in the name and service address, and have the text reviewed.

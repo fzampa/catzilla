@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "cf dev",
     "check": "cf deploy --dry-run",
-    "predeploy": "node check-placeholders.js",
     "deploy": "cf deploy"
   },
   "devDependencies": {

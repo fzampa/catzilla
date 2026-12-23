@@ -1,6 +1,8 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import type { ApiStatus } from '@/domain/api-status';
+import { Text } from '@/ui/text';
+import { colors } from '@/ui/theme';
 
 const labels: Record<ApiStatus, string> = {
   checking: 'Checking API…',
@@ -10,7 +12,7 @@ const labels: Record<ApiStatus, string> = {
 
 export function ApiStatusBadge({ status }: { status: ApiStatus }) {
   return (
-    <Text accessibilityRole="text" style={[styles.badge, styles[status]]}>
+    <Text variant="caption" accessibilityRole="text" style={[styles.badge, styles[status]]}>
       {labels[status]}
     </Text>
   );
@@ -18,7 +20,7 @@ export function ApiStatusBadge({ status }: { status: ApiStatus }) {
 
 const styles = StyleSheet.create({
   badge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, overflow: 'hidden' },
-  checking: { backgroundColor: '#E5E7EB', color: '#374151' },
-  up: { backgroundColor: '#D1FAE5', color: '#065F46' },
-  down: { backgroundColor: '#FEE2E2', color: '#991B1B' },
+  checking: { backgroundColor: colors.background, color: colors.textMuted },
+  up: { backgroundColor: colors.subtle, color: colors.text },
+  down: { backgroundColor: colors.errorSurface, color: colors.error },
 });

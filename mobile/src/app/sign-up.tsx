@@ -1,12 +1,14 @@
 import { Link, router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { normalizeEmail, type SignUpInput } from '@/domain/auth';
 import { signUp } from '@/features/auth/auth-api';
 import { CheckEmail } from '@/features/auth/check-email';
 import { SignUpForm } from '@/features/auth/sign-up-form';
+import { Card } from '@/ui/card';
 import { Screen } from '@/ui/screen';
+import { Text } from '@/ui/text';
 import { colors } from '@/ui/theme';
 
 export default function SignUpScreen() {
@@ -29,9 +31,16 @@ export default function SignUpScreen() {
 
   return (
     <Screen>
-      <Text style={styles.lead}>Create your account, then set up a home for your cats.</Text>
-      <SignUpForm onSubmit={createAccount} />
-      <Text style={styles.switch}>
+      <View style={styles.intro}>
+        <Text variant="title">Create your account</Text>
+        <Text variant="lead" tone="muted">
+          Then set up a home for your cats.
+        </Text>
+      </View>
+      <Card>
+        <SignUpForm onSubmit={createAccount} />
+      </Card>
+      <Text variant="caption" tone="muted" style={styles.switch}>
         Already have an account?{' '}
         <Link href="/sign-in" replace style={styles.link}>
           Sign in
@@ -42,7 +51,7 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  lead: { fontSize: 17, color: colors.textMuted },
-  switch: { fontSize: 15, color: colors.textMuted, textAlign: 'center' },
-  link: { color: colors.brand, fontWeight: '600' },
+  intro: { gap: 6 },
+  switch: { textAlign: 'center' },
+  link: { color: colors.brand, fontWeight: '700', textDecorationLine: 'underline' },
 });

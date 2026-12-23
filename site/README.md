@@ -33,7 +33,7 @@ npm run deploy
 
 | File | What it is |
 |---|---|
-| `public/index.html`, `styles.css` | The page. Colours are CSS variables at the top of `styles.css` |
+| `public/index.html`, `styles.css` | The page. Colours are CSS variables at the top of `styles.css`; the app copies them in `mobile/src/ui/theme.ts`, so change both |
 | `public/privacy/index.html` | The privacy policy, at `/privacy/` |
 | `public/imprint/index.html` | The imprint (Impressum), at `/imprint/` |
 | `public/signup.js` | Tells people sign-ups aren't open yet. Replaced when the sign-up endpoint exists |

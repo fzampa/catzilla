@@ -18,7 +18,7 @@ A single static page with one job: collecting early-access emails. People can't 
 ## Visual direction
 
 - Lean into the name: a giant cat looming over a tiny city, with calm, practical copy.
-- The logo and palette are chosen (see "Smaller decisions" in [AGENTS.md](../AGENTS.md)). The app still has Expo's default icon and colours and should adopt them.
+- The logo and palette are chosen (see "Smaller decisions" in [AGENTS.md](../AGENTS.md)). The app uses them too; the rules are under "Visual style" in [mobile/AGENTS.md](../mobile/AGENTS.md#visual-style).
 
 ## Technical choices
 

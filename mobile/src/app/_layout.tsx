@@ -1,12 +1,37 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { SessionProvider, useSession } from '@/features/auth/session';
-import { colors } from '@/ui/theme';
+import { Brand } from '@/ui/brand';
+import '@/ui/global.css';
+import { colors, fontFamily } from '@/ui/theme';
+
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const [fontLoaded, fontError] = useFonts([
+    {
+      fontFamily,
+      fontDefinitions: [
+        { path: require('@/assets/fonts/BricolageGrotesque.ttf'), weight: '200 800' },
+      ],
+    },
+  ]);
+  // If the font can't be loaded, the app still opens with the system font.
+  const ready = fontLoaded || fontError !== null;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
   return (
     <SessionProvider>
+      <StatusBar style="light" />
       <RootStack />
     </SessionProvider>
   );
@@ -18,7 +43,7 @@ function RootStack() {
   if (session.status === 'restoring') {
     return (
       <View style={styles.restoring}>
-        <ActivityIndicator size="large" color={colors.brand} accessibilityLabel="Loading" />
+        <ActivityIndicator size="large" color={colors.accent} accessibilityLabel="Loading" />
       </View>
     );
   }
@@ -28,8 +53,12 @@ function RootStack() {
     <Stack
       screenOptions={{
         title: 'Catzilla',
-        headerTintColor: colors.brand,
-        headerTitleStyle: { color: colors.text },
+        headerTitle: () => <Brand size={32} />,
+        headerTitleAlign: 'left',
+        headerStyle: { backgroundColor: colors.brand },
+        headerTintColor: colors.textOnBrand,
+        headerShadowVisible: false,
+        headerBackButtonDisplayMode: 'minimal',
         contentStyle: { backgroundColor: colors.background },
       }}
     >
@@ -50,6 +79,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.background,
+    backgroundColor: colors.brand,
   },
 });

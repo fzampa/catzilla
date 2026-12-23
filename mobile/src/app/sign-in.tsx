@@ -1,9 +1,11 @@
 import { Link } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useSession } from '@/features/auth/session';
 import { SignInForm } from '@/features/auth/sign-in-form';
+import { Card } from '@/ui/card';
 import { Screen } from '@/ui/screen';
+import { Text } from '@/ui/text';
 import { colors } from '@/ui/theme';
 
 export default function SignInScreen() {
@@ -11,9 +13,16 @@ export default function SignInScreen() {
 
   return (
     <Screen>
-      <Text style={styles.lead}>Welcome back. Sign in to see your cats.</Text>
-      <SignInForm onSubmit={signIn} />
-      <Text style={styles.switch}>
+      <View style={styles.intro}>
+        <Text variant="title">Welcome back</Text>
+        <Text variant="lead" tone="muted">
+          Sign in to see your cats.
+        </Text>
+      </View>
+      <Card>
+        <SignInForm onSubmit={signIn} />
+      </Card>
+      <Text variant="caption" tone="muted" style={styles.switch}>
         New to Catzilla?{' '}
         <Link href="/sign-up" replace style={styles.link}>
           Create an account
@@ -24,7 +33,7 @@ export default function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  lead: { fontSize: 17, color: colors.textMuted },
-  switch: { fontSize: 15, color: colors.textMuted, textAlign: 'center' },
-  link: { color: colors.brand, fontWeight: '600' },
+  intro: { gap: 6 },
+  switch: { textAlign: 'center' },
+  link: { color: colors.brand, fontWeight: '700', textDecorationLine: 'underline' },
 });

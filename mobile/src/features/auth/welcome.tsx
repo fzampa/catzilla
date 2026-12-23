@@ -1,37 +1,31 @@
-import { Image } from 'expo-image';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ApiStatusBadge } from '@/features/health/api-status-badge';
 import { useApiStatus } from '@/features/health/use-api-status';
+import { Brand } from '@/ui/brand';
 import { Button } from '@/ui/button';
-import { colors } from '@/ui/theme';
+import { Text } from '@/ui/text';
 
 type Props = { onCreateAccount: () => void; onSignIn: () => void };
 
-/** The first page a signed-out user sees. */
+/** The first page a signed-out user sees. It mirrors the top of the landing page. */
 export function Welcome({ onCreateAccount, onSignIn }: Props) {
   const status = useApiStatus();
 
   return (
     <View style={styles.container}>
-      <View style={styles.hero}>
-        <Image
-          source={require('@/assets/images/icon.png')}
-          style={styles.logo}
-          accessibilityIgnoresInvertColors
-          alt=""
-        />
-        <Text accessibilityRole="header" style={styles.title}>
-          Catzilla
+      <Brand />
+      <View style={styles.pitch}>
+        <Text variant="display" tone="onBrand">
+          Look after your cats, together.
         </Text>
-        <Text style={styles.tagline}>
-          Look after your cats together: health, habits, weight and meals, shared with everyone in
-          your home.
+        <Text variant="lead" tone="onBrandMuted">
+          Health, habits, weight and meals, shared with everyone in your home.
         </Text>
       </View>
       <View style={styles.actions}>
         <Button label="Create account" onPress={onCreateAccount} />
-        <Button label="Sign in" variant="secondary" onPress={onSignIn} />
+        <Button label="Sign in" variant="secondaryOnBrand" onPress={onSignIn} />
         <View style={styles.status}>
           <ApiStatusBadge status={status} />
         </View>
@@ -41,11 +35,8 @@ export function Welcome({ onCreateAccount, onSignIn }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'space-between', gap: 32 },
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  logo: { width: 112, height: 112, borderRadius: 24 },
-  title: { fontSize: 36, fontWeight: '800', color: colors.text },
-  tagline: { fontSize: 17, lineHeight: 24, textAlign: 'center', color: colors.textMuted },
+  container: { gap: 28 },
+  pitch: { gap: 14 },
   actions: { gap: 12 },
-  status: { alignItems: 'center', marginTop: 8 },
+  status: { alignItems: 'flex-start' },
 });

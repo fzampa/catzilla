@@ -1,6 +1,6 @@
 # Landing page for catzilla.app
 
-- **Status:** In progress. The page is built in [`site/`](../site/README.md) but not published. [ADR-006](adr/ADR-006-public-landing-page.md) records why it exists and the decisions on code, hosting and domains. The choices for sign-ups and email below are still recommendations.
+- **Status:** In progress. The page is built in [`site/`](../site/README.md) and published only at a `workers.dev` test address. [ADR-006](adr/ADR-006-public-landing-page.md) records why it exists and the decisions on code, hosting and domains. The choices for sign-ups and email below are still recommendations.
 - **Date:** 2026-12-22
 
 ## Goal

@@ -1,0 +1,4 @@
+node_modules/
+
+# Build output and local state from the Cloudflare CLI
+.cloudflare/

@@ -31,7 +31,7 @@ Last updated: 2026-12-22. Check the code when this section and the code disagree
 
 - API: register, sign in, refresh and sign out, `GET /v1/me`, and email verification links that are written to the API log instead of emailed.
 - App: welcome, create account and sign-in screens, a "check your email" step, and a placeholder signed-in page.
-- Landing page in `site/`, not published yet. Its email form says sign-ups aren't open, because nothing stores the addresses.
+- Landing page in `site/`, published only at a `workers.dev` test address. Its email form says sign-ups aren't open, because nothing stores the addresses.
 - Home-network deployment files in `infra/`. The first deployment hasn't happened yet.
 
 **Next, in order**
@@ -83,12 +83,14 @@ Choices that are too small for an ADR. Don't reverse one without asking.
 | Dependabot doesn't update Expo-managed packages, or ESLint and Jest to a new major version | They must match the Expo SDK; TypeScript 7 and ESLint 10 broke linting |
 | `expo-doctor` stays a failing check in CI for now | It can fail a PR that didn't change any Expo package when Expo publishes patches; fix it with `npx expo install --check` in `mobile/` |
 | The logo is a tuxedo cat beside Berlin's TV tower, in front of a full moon, on dark green (`#0B5D51`) with pink (`#FF8FA3`) | Chosen by Felipe; the app still has Expo's default icon and blue and should adopt it |
+| The landing page is published with Cloudflare's `cf` CLI, not by calling Wrangler directly | Cloudflare recommends `cf`; it still uses Wrangler to build the site, so `site/package.json` has both |
 | `catzilla.app` is registered at Cloudflare, with no DNS records until the first deployment | `.app` works only over HTTPS, and Cloudflare DNS lets Caddy get a certificate for a server that isn't reachable from the internet |
 
 ## Validation
 
 - Use the scripts and checks already defined by each project. Do not invent commands or claim a check passed unless it was run.
   - `mobile/`: `npm run check` (typecheck, lint, format, tests); `npm run build:web` for the web export.
+  - `site/`: `npm run check` (a deploy dry run; publishes nothing).
   - `api/`: `./gradlew build` (format check, Error Prone, tests, coverage). Integration tests need Docker and are skipped without it.
 - CI (`.github/workflows/ci.yml`) runs the same checks, filtered by path; `ci-ok` is the aggregate required check.
 - When a change affects user-facing behavior, validate the relevant platform(s) when the required tooling is available. State any platform that could not be checked.

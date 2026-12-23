@@ -21,6 +21,7 @@ Open `http://localhost:8000`.
 | `public/index.html`, `styles.css` | The page. Colours are CSS variables at the top of `styles.css` |
 | `public/signup.js` | Tells people sign-ups aren't open yet. Replaced when the sign-up endpoint exists |
 | `public/logo.svg` | The logo |
+| `public/skyline.svg` | The buildings at the bottom of the hero, repeated sideways to fill wide screens |
 | `public/favicon.svg` | The cat's head only, because the full logo blurs in a browser tab |
 | `public/apple-touch-icon.png`, `link-preview.png` | Drawn from the logo; redo them if it changes |
 | `public/fonts/` | Bricolage Grotesque with its licence. Served from here so visitors' browsers don't contact a font service |

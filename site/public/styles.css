@@ -249,11 +249,16 @@ ul {
   left: 50%;
 }
 
-.skyline {
+/* The skyline repeats at a fixed size, so wide screens get more buildings instead
+   of stretched ones. 1152 x 108 keeps the drawing's proportions in whole pixels.
+   The box is shorter than the drawing and hangs below the hero, because browsers can
+   blur the drawing's top and bottom edges into each other as a thin line. */
+.hero::after {
+  content: '';
   position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: 110px;
+  inset: auto 0 -4px;
+  height: 88px;
+  background: url('/skyline.svg') center bottom / 1152px 108px repeat-x;
 }
 
 /* Problem */
@@ -481,8 +486,9 @@ footer {
     padding: 1.5rem 0 0;
   }
 
-  .skyline {
-    height: 80px;
+  .hero::after {
+    height: 62px;
+    background-size: 800px 75px;
   }
 
   .steps {

@@ -34,6 +34,8 @@ npm run deploy
 | File | What it is |
 |---|---|
 | `public/index.html`, `styles.css` | The page. Colours are CSS variables at the top of `styles.css` |
+| `public/privacy/index.html` | The privacy policy, at `/privacy/` |
+| `public/imprint/index.html` | The imprint (Impressum), at `/imprint/` |
 | `public/signup.js` | Tells people sign-ups aren't open yet. Replaced when the sign-up endpoint exists |
 | `public/logo.svg` | The logo |
 | `public/skyline.svg` | The buildings at the bottom of the hero, repeated sideways to fill wide screens |
@@ -46,5 +48,4 @@ npm run deploy
 
 ## Before publishing on `catzilla.app`
 
-- Store sign-ups, with consent text and spam protection.
-- Add the privacy policy and link it from the page.
+The privacy policy and the imprint still have `[bracketed]` placeholders. The full list is under "Remaining steps" in [docs/landing-page.md](../docs/landing-page.md#remaining-steps).

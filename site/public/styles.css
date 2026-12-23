@@ -462,6 +462,70 @@ footer {
   text-align: center;
 }
 
+footer a {
+  color: inherit;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+/* Text pages, such as the privacy policy */
+
+.page-header {
+  background: var(--tiergarten);
+  color: #fff;
+}
+
+.brand a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.prose {
+  max-width: 44rem;
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.prose h1 {
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+}
+
+.prose h2 {
+  margin-top: 2.5rem;
+  font-size: 1.625rem;
+}
+
+.prose p,
+.prose ul,
+.prose address {
+  margin-top: 0.9rem;
+}
+
+.prose ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.prose address {
+  font-style: normal;
+}
+
+.prose a {
+  color: var(--tiergarten);
+}
+
+.updated {
+  color: var(--muted);
+}
+
 .heart {
   width: 1.1em;
   height: 1.1em;

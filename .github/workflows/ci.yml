@@ -21,6 +21,7 @@ jobs:
     outputs:
       mobile: ${{ steps.filter.outputs.mobile }}
       api: ${{ steps.filter.outputs.api }}
+      site: ${{ steps.filter.outputs.site }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -34,6 +35,9 @@ jobs:
             api:
               - 'api/**'
               - 'contracts/**'
+              - '.github/workflows/ci.yml'
+            site:
+              - 'site/**'
               - '.github/workflows/ci.yml'
 
   mobile:
@@ -90,6 +94,25 @@ jobs:
             api/build/reports/jacoco
           retention-days: 14
 
+  site:
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      # A deploy dry run: it builds the site and publishes nothing, so it needs no
+      # Cloudflare credentials.
+      - run: npm run check
+
   api-image:
     needs: api
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -116,7 +139,7 @@ jobs:
   # job either succeeded or was skipped because its paths did not change.
   ci-ok:
     if: always()
-    needs: [changes, mobile, api]
+    needs: [changes, mobile, api, site]
     runs-on: ubuntu-latest
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

@@ -30,6 +30,17 @@ updates:
     commit-message:
       prefix: 'chore(mobile)'
 
+  # cf builds the site with Wrangler, so the two are updated together.
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: weekly
+    groups:
+      cloudflare:
+        patterns: ['cf', 'wrangler']
+    commit-message:
+      prefix: 'chore(site)'
+
   - package-ecosystem: gradle
     directory: /api
     schedule:

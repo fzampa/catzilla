@@ -9,6 +9,7 @@ This is a monorepo with a mobile/web app and its API. See [ADR-002](docs/adr/ADR
 | `mobile/` | Expo + React Native + TypeScript app ([ADR-001](docs/adr/ADR-001-platform-framework.md)) | [mobile/AGENTS.md](mobile/AGENTS.md) |
 | `api/` | Spring Boot (Java) API, served under `/api` | [api/AGENTS.md](api/AGENTS.md) |
 | `contracts/` | `openapi.yaml`, generated from `api/` and committed | — |
+| `site/` | Public landing page for `catzilla.app`, plain HTML and CSS ([ADR-006](docs/adr/ADR-006-public-landing-page.md)) | [site/README.md](site/README.md) |
 | `infra/` | Home-network deployment (Docker Compose + Caddy) | [infra/README.md](infra/README.md) |
 | `docs/` | Product vision (`product-vision.md`) and architecture decision records (`adr/`) | — |
 
@@ -17,7 +18,7 @@ Read the guide for the folder you are changing before you edit it.
 ## Project direction
 
 - The initial release is a phone-oriented mini-MVP opened in a browser over the home network. The intended evolution is an iOS and Android mobile app.
-- A public, search-indexed website is not currently a requirement. Do not add SEO or public-site infrastructure without a product reason.
+- The public landing page in `site/` collects early-access interest ([ADR-006](docs/adr/ADR-006-public-landing-page.md)). It is one static page, separate from the app. The app itself is not a public, search-indexed website; do not add SEO or more public-site infrastructure without a product reason.
 - **The Home is the tenant boundary.** All cat data belongs to one Home. Everyone is a user; "home member" and "cat sitter" (time-limited) are roles a user has per Home, one role per Home. A user can be a member of several Homes and a sitter for others at the same time. Model this as a user–Home membership with a role, not as user types. Scope every query and every authorization check to the Home; never return data just because the user is logged in. Follow [ADR-003](docs/adr/ADR-003-multi-tenancy-users-and-roles.md): the Home ID goes in the path (`/api/v1/homes/{homeId}/...`), the user comes only from the authenticated identity (never a client-supplied ID), and every Home request goes through the membership check.
 
 - **Sign-in** is email and password with JWTs issued by this API. Follow [ADR-004](docs/adr/ADR-004-authentication.md) for tokens, where the app stores them, and the plan for Google and Apple sign-in.
@@ -30,6 +31,7 @@ Last updated: 2026-12-22. Check the code when this section and the code disagree
 
 - API: register, sign in, refresh and sign out, `GET /v1/me`, and email verification links that are written to the API log instead of emailed.
 - App: welcome, create account and sign-in screens, a "check your email" step, and a placeholder signed-in page.
+- Landing page in `site/`, published only at a `workers.dev` test address. Its email form says sign-ups aren't open, because nothing stores the addresses.
 - Home-network deployment files in `infra/`. The first deployment hasn't happened yet.
 
 **Next, in order**
@@ -41,7 +43,7 @@ Last updated: 2026-12-22. Check the code when this section and the code disagree
 5. Cats and their profiles, including allergies.
 6. Feeding schedules.
 7. Feeding logs, which complete the first version.
-8. Landing page.
+8. Landing page: email sign-ups with a privacy policy, then publish it on `catzilla.app` ([plan](docs/landing-page.md)).
 
 Later ideas: lost and found, cat sitter visit reports, cat colour themes. Questions to settle before building a feature are in the [product vision](docs/product-vision.md#open-questions).
 
@@ -65,6 +67,7 @@ Later ideas: lost and found, cat sitter visit reports, cat colour themes. Questi
 - When a feature is finished, update "Current state" in the same PR: move the feature to "Built", remove gaps it closes and add new ones. Record smaller choices under "Smaller decisions". Keep this file under 200 lines, because all of it is loaded into every conversation.
 - Never force-push. To bring a PR branch up to date, merge `main` into it.
 - Commit messages follow Conventional Commits, scoped by project: `feat(mobile): …`, `fix(api): …`, `chore(ci): …`, `docs(adr): …`.
+- Name branches after the work, as `<type>/<short-description>` in lowercase with hyphens, using the commit types: `feat/api-email-verification`, `fix/…`, `chore/…`, `docs/adr-004-authentication`. Never name one after a tool, thread or session; if you were given such a name, rename the branch before its first push.
 - When a PR picks up a change that is outside its main purpose (a helper script, an unrelated fix, a docs tweak), list it in a `## Side Quest` section of the PR description, with what it does and how it was checked. This keeps the PR's purpose clear to reviewers.
 
 ## Smaller decisions
@@ -79,12 +82,15 @@ Choices that are too small for an ADR. Don't reverse one without asking.
 | A feature's exceptions can go in an `exception` package inside it, as in `auth` | Keeps a large feature package readable |
 | Dependabot doesn't update Expo-managed packages, or ESLint and Jest to a new major version | They must match the Expo SDK; TypeScript 7 and ESLint 10 broke linting |
 | `expo-doctor` stays a failing check in CI for now | It can fail a PR that didn't change any Expo package when Expo publishes patches; fix it with `npx expo install --check` in `mobile/` |
+| The logo is a tuxedo cat beside Berlin's TV tower, in front of a full moon, on dark green (`#0B5D51`) with pink (`#FF8FA3`) | Chosen by Felipe; the app still has Expo's default icon and blue and should adopt it |
+| The landing page is published with Cloudflare's `cf` CLI, not by calling Wrangler directly | Cloudflare recommends `cf`; it still uses Wrangler to build the site, so `site/package.json` has both |
 | `catzilla.app` is registered at Cloudflare, with no DNS records until the first deployment | `.app` works only over HTTPS, and Cloudflare DNS lets Caddy get a certificate for a server that isn't reachable from the internet |
 
 ## Validation
 
 - Use the scripts and checks already defined by each project. Do not invent commands or claim a check passed unless it was run.
   - `mobile/`: `npm run check` (typecheck, lint, format, tests); `npm run build:web` for the web export.
+  - `site/`: `npm run check` (a deploy dry run; publishes nothing).
   - `api/`: `./gradlew build` (format check, Error Prone, tests, coverage). Integration tests need Docker and are skipped without it.
 - CI (`.github/workflows/ci.yml`) runs the same checks, filtered by path; `ci-ok` is the aggregate required check.
 - When a change affects user-facing behavior, validate the relevant platform(s) when the required tooling is available. State any platform that could not be checked.

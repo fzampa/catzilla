@@ -17,3 +17,6 @@
 
 # Logs
 *.log
+
+# Wrangler (Cloudflare) cache, includes account details
+.wrangler/

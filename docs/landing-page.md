@@ -1,6 +1,6 @@
 # Landing page for catzilla.app
 
-- **Status:** In progress. The page is built in [`site/`](../site/README.md) and published only at a `workers.dev` test address. [ADR-006](adr/ADR-006-public-landing-page.md) records why it exists and the decisions on code, hosting and domains. The choices for sign-ups and email below are still recommendations.
+- **Status:** In progress. The page is built in [`site/`](../site/README.md) and served at `catzilla.app` and `www.catzilla.app`. [ADR-006](adr/ADR-006-public-landing-page.md) records why it exists and the decisions on code, hosting and domains. The choices for sign-ups and email below are still recommendations.
 - **Date:** 2026-12-22
 
 ## Goal
@@ -31,11 +31,11 @@ Still open:
 
 ## Remaining steps
 
-The test deploy on `workers.dev` is done. Before `catzilla.app` goes public:
+Before `catzilla.app` opens to the public:
 
-1. **Limit who can see the test address.** Put it behind Cloudflare Access or take it offline, because it is public without a finished privacy policy or imprint. Both are drafts with `[bracketed]` placeholders.
+1. **Limit who can see the site.** Protect the whole Worker with Cloudflare Access ("All traffic"), which covers both addresses, because the privacy policy and imprint aren't finished. Both are drafts with `[bracketed]` placeholders.
 2. **Get a service address.** It has to accept legal documents on the owner's behalf and allow use in an imprint; get both confirmed in writing. A PO box isn't enough, and simple mail forwarding may not be. Don't use a home address.
-3. **Set up `pspsps@catzilla.app`** with Cloudflare Email Routing, and send it a test email from another account.
+3. **Test `pspsps@catzilla.app`.** Email Routing is on; confirm that an email from another account arrives.
 4. **Finish the [privacy policy](../site/public/privacy/index.html).** Fill in the name and service address, and have the text reviewed.
 5. **Finish the [imprint](../site/public/imprint/index.html).** Fill in the placeholders, and link it in the footer of every new page. For one person without a company, [§ 5 DDG](https://www.gesetze-im-internet.de/ddg/__5.html) asks for:
    - full name and the service address
@@ -43,4 +43,4 @@ The test deploy on `workers.dev` is done. Before `catzilla.app` goes public:
    - a VAT ID or business ID (*Wirtschafts-Identifikationsnummer*), only if there is one
    - the trade register and number, only if registered
 6. **Add signups,** and describe them in the privacy policy in the same change: what is stored and where, that consent is the legal basis (Art. 6(1)(a) GDPR), how to withdraw it, when addresses are deleted, and every provider that handles them. Link the policy next to the form. Recommended: a confirmation email before an address counts, and a D1 database created with `--jurisdiction eu`, which can't be changed later.
-7. **Connect `catzilla.app`** and publish.
+7. **Open the site:** turn Cloudflare Access off.

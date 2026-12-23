@@ -25,9 +25,9 @@ npx cf auth login
 npm run deploy
 ```
 
-`npm run check` prepares a deploy without publishing it. Signing in is needed once per computer. `npm run deploy` publishes to the `workers.dev` test address and prints it. `catzilla.app` isn't attached yet.
+`npm run check` prepares a deploy without publishing it. Signing in is needed once per computer. `npm run deploy` publishes to `catzilla.app` and `www.catzilla.app`.
 
-`npm run dev` serves the page the way Cloudflare does, including `_headers`.
+`npm run dev` serves the page the way Cloudflare does.
 
 ## Files
 
@@ -41,11 +41,10 @@ npm run deploy
 | `public/skyline.svg` | The buildings at the bottom of the hero, repeated sideways to fill wide screens |
 | `public/favicon.svg` | The cat's head only, because the full logo blurs in a browser tab |
 | `public/apple-touch-icon.png`, `link-preview.png` | Drawn from the logo; redo them if it changes |
-| `public/_headers` | Keeps the `workers.dev` test address out of search engines |
 | `public/fonts/` | Bricolage Grotesque with its licence. Served from here so visitors' browsers don't contact a font service |
 | `cloudflare.config.ts` | The Worker's name and settings in Cloudflare |
 | `wrangler.config.ts` | Tells Wrangler, which `cf` uses to build the site, which folder to publish |
 
-## Before publishing on `catzilla.app`
+## Before opening `catzilla.app` to the public
 
 The privacy policy and the imprint still have `[bracketed]` placeholders. The full list is under "Remaining steps" in [docs/landing-page.md](../docs/landing-page.md#remaining-steps).

@@ -31,7 +31,7 @@ Last updated: 2026-12-22. Check the code when this section and the code disagree
 
 - API: register, sign in, refresh and sign out, `GET /v1/me`, and email verification links that are written to the API log instead of emailed.
 - App: welcome, create account and sign-in screens, a "check your email" step, and a placeholder signed-in page.
-- Landing page in `site/`, published only at a `workers.dev` test address. Its email form says sign-ups aren't open, because nothing stores the addresses.
+- Landing page in `site/`, served at `catzilla.app` and `www.catzilla.app`. It should stay behind a Cloudflare Access login until the imprint and privacy policy are finished. Its email form says sign-ups aren't open, because nothing stores the addresses.
 - Home-network deployment files in `infra/`. The first deployment hasn't happened yet.
 
 **Next, in order**
@@ -43,7 +43,7 @@ Last updated: 2026-12-22. Check the code when this section and the code disagree
 5. Cats and their profiles, including allergies.
 6. Feeding schedules.
 7. Feeding logs, which complete the first version.
-8. Landing page: service address and contact email to finish the imprint and privacy policy, then email sign-ups, then publish it on `catzilla.app` ([steps](docs/landing-page.md#remaining-steps)).
+8. Landing page: service address and contact email to finish the imprint and privacy policy, then email sign-ups, then open `catzilla.app` to the public ([steps](docs/landing-page.md#remaining-steps)).
 
 Later ideas: lost and found, cat sitter visit reports, cat colour themes. Questions to settle before building a feature are in the [product vision](docs/product-vision.md#open-questions).
 
@@ -84,7 +84,7 @@ Choices that are too small for an ADR. Don't reverse one without asking.
 | `expo-doctor` stays a failing check in CI for now | It can fail a PR that didn't change any Expo package when Expo publishes patches; fix it with `npx expo install --check` in `mobile/` |
 | The logo is a tuxedo cat beside Berlin's TV tower, in front of a full moon, on dark green (`#0B5D51`) with pink (`#FF8FA3`) | Chosen by Felipe; the app still has Expo's default icon and blue and should adopt it |
 | The landing page is published with Cloudflare's `cf` CLI, not by calling Wrangler directly | Cloudflare recommends `cf`; it still uses Wrangler to build the site, so `site/package.json` has both |
-| `catzilla.app` is registered at Cloudflare, with no DNS records until the first deployment | `.app` works only over HTTPS, and Cloudflare DNS lets Caddy get a certificate for a server that isn't reachable from the internet |
+| `catzilla.app` is registered at Cloudflare, with DNS records only for the landing page and its email until the app is deployed | `.app` works only over HTTPS, and Cloudflare DNS lets Caddy get a certificate for a server that isn't reachable from the internet |
 
 ## Validation
 

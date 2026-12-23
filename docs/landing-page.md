@@ -13,7 +13,7 @@ A single static page with one job: collecting early-access emails. People can't 
 2. **The problem:** "Did anyone feed the cat?" Show the answer as a notification: *"Cazé ate 10 g of dry food."*
 3. **How it works:** create a Home, invite your people, add your cats.
 4. **Features:** feeding schedule and log, cat profiles, and weight history. Label cat sitter access, diary notes and notifications "coming later", in line with the [product vision](product-vision.md).
-5. **Close:** a short FAQ (price, platforms, privacy), the email field again, and a privacy policy link.
+5. **Close:** a short FAQ (platforms, privacy), the email field again, and a privacy policy link.
 
 ## Visual direction
 

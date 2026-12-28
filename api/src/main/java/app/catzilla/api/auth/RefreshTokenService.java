@@ -58,6 +58,12 @@ class RefreshTokenService {
                 .ifPresent(token -> tokens.revokeFamily(token.familyId(), clock.instant()));
     }
 
+    /** Signs the user out everywhere, for example after their password was reset. */
+    @Transactional
+    void revokeAllSessions(UUID userId) {
+        tokens.revokeAllForUser(userId, clock.instant());
+    }
+
     private IssuedRefreshToken issue(UUID userId, UUID familyId) {
         String raw = OpaqueTokens.generate();
         Instant now = clock.instant();

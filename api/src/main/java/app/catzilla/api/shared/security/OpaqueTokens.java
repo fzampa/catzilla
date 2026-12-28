@@ -8,8 +8,8 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 /**
- * Random, opaque tokens that are handed to a client once and stored only as a hash: refresh tokens (ADR-004) and
- * email verification links. 256 random bits, so a plain SHA-256 is enough to store them; no salt or slow hash needed.
+ * Random, opaque tokens that are handed to a client once and stored only as a hash: refresh tokens (ADR-004),
+ * email verification links and password reset links. 256 random bits, so a plain SHA-256 is enough to store them; no salt or slow hash needed.
  */
 public final class OpaqueTokens {
 

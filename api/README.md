@@ -26,12 +26,15 @@ Email and password sign-in with JWT access tokens and rotating refresh tokens ([
 | `POST /api/v1/auth/logout` | refresh token | Ends that session; always 204 |
 | `GET /api/v1/me` | access token | The signed-in user's profile |
 | `POST /api/v1/auth/verify-email` | public | Confirms the `token` from an email verification link. 204, also when the link was already used; 400 if invalid or expired |
+| `POST /api/v1/auth/forgot-password` | public | Sends a password reset link to `email`. Always 204, also when the email has no account; 429 with `Retry-After` after 3 requests per email or 20 per IP in 15 minutes |
+| `POST /api/v1/auth/reset-password` | public | Sets a new `password` with the `token` from a reset link, verifies the email and ends all sessions. It doesn't sign in. 204; 400 if the link is invalid, expired, replaced or already used |
 
 - Send the access token as `Authorization: Bearer <accessToken>`. It lasts 15 minutes; refresh tokens last 30 days.
 - `login` accepts `"tokenDelivery": "COOKIE"` (web app): the refresh token is then set as an `HttpOnly` cookie limited to `/api/v1/auth` instead of being returned in the body. `refresh` and `logout` read it from the body (`refreshToken`) or that cookie.
 - Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) (`application/problem+json`).
 - Without `JWT_PRIVATE_KEY` the API signs with a temporary key and logs a warning; see `.env.example`.
 - Sign-up creates an email verification link to `<APP_BASE_URL>/verify-email?token=…`, valid for 24 hours. **For now the link is written to the API log** (`LoggingVerificationLinkSender`) instead of being emailed; copy it from the console.
+- Password reset links go to `<APP_BASE_URL>/reset-password?token=…`, work once within 1 hour, and are **also written to the API log** (`LoggingPasswordResetLinkSender`). A new link replaces the earlier one.
 
 ## Checks
 

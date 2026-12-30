@@ -81,7 +81,7 @@ Choices that are too small for an ADR. Don't reverse one without asking.
 | A verification link opens a page in the app, which then calls the API with a POST | Email scanners open links in advance and would use up a link that went straight to the API |
 | Asking for a password reset link gives the same answer whether or not the email has an account | Unlike sign-up, nobody needs to be told, and it follows the sign-in message |
 | CSRF protection is off in the API | Requests carry a Bearer token, and the refresh cookie is `SameSite=Strict` and limited to `/api/v1/auth` |
-| A feature's exceptions can go in an `exception` package inside it, as in `auth` | Keeps a large feature package readable |
+| A feature's exceptions go in an `exception` package next to `controller`, `service` and `model` | Several layers use them, and it keeps the other packages readable |
 | Dependabot doesn't update Expo-managed packages, or ESLint and Jest to a new major version | They must match the Expo SDK; TypeScript 7 and ESLint 10 broke linting |
 | `expo-doctor` stays a failing check in CI for now | It can fail a PR that didn't change any Expo package when Expo publishes patches; fix it with `npx expo install --check` in `mobile/` |
 | The logo is a tuxedo cat beside Berlin's TV tower, in front of a full moon, on dark green (`#0B5D51`) with pink (`#FF8FA3`) | Chosen by Felipe; used by the landing page and the app |

@@ -57,6 +57,10 @@ catzilla:
     # The default is the Expo web dev server.
     app-base-url: ${APP_BASE_URL:http://localhost:8081}
     token-ttl: 24h
+  password-reset:
+    # Reset links point to <this>/reset-password.
+    app-base-url: ${APP_BASE_URL:http://localhost:8081}
+    token-ttl: 1h
 
 springdoc:
   api-docs:

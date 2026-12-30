@@ -31,7 +31,7 @@ Last updated: 2026-12-23. Check the code when this section and the code disagree
 **Built**
 
 - API: register, sign in, refresh and sign out, `GET /v1/me`, and email verification links and password reset links. Both links are written to the API log instead of emailed.
-- App: welcome, create account and sign-in screens, a "check your email" step, and a placeholder signed-in page, in the landing page's visual style with the Catzilla icon and splash screen.
+- App: welcome, create account and sign-in screens, a "check your email" step, forgot password and choose a new password, and a placeholder signed-in page, in the landing page's visual style with the Catzilla icon and splash screen.
 - Landing page in `site/`, served at `catzilla.app` and `www.catzilla.app`. It should stay behind a Cloudflare Access login until the imprint and privacy policy are finished. Its email form says sign-ups aren't open, because nothing stores the addresses.
 - Home-network deployment files in `infra/`. The first deployment hasn't happened yet.
 
@@ -51,9 +51,8 @@ Later ideas: lost and found, cat sitter visit reports, cat colour themes. Questi
 **Known gaps**
 
 - A new account whose verification link expired or was lost can't request another one yet. Resetting the password works around it, because a reset link also verifies the email.
-- The app has no pages for resetting a password yet, so the `/reset-password` link in the API log doesn't open anything. Send its token to `POST /v1/auth/reset-password` instead.
 - The app has only been tried on the web, never on iOS or Android.
-- A signed-in user can't change their email or password.
+- A signed-in user can't change their email or password; for the password they can sign out and use "Forgot your password?".
 
 ## Working principles
 

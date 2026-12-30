@@ -1,4 +1,11 @@
-import { hasErrors, normalizeEmail, validateSignIn, validateSignUp } from './auth';
+import {
+  hasErrors,
+  normalizeEmail,
+  validateForgotPassword,
+  validateNewPassword,
+  validateSignIn,
+  validateSignUp,
+} from './auth';
 
 describe('normalizeEmail', () => {
   it('trims and lower-cases', () => {
@@ -42,5 +49,22 @@ describe('validateSignUp', () => {
       'Use at most 128 characters.',
     );
     expect(validateSignUp({ ...valid, password: 'aaaaaaaaaa' }).password).toBeUndefined();
+  });
+});
+
+describe('validateForgotPassword', () => {
+  it('needs a valid email', () => {
+    expect(validateForgotPassword({ email: ' Ana@example.com ' })).toEqual({});
+    expect(validateForgotPassword({ email: '' }).email).toBe('Enter your email.');
+    expect(validateForgotPassword({ email: 'ana' }).email).toBe('Enter a valid email.');
+  });
+});
+
+describe('validateNewPassword', () => {
+  it('has the same rules as at sign-up', () => {
+    expect(validateNewPassword({ password: '0123456789' })).toEqual({});
+    expect(validateNewPassword({ password: '123456789' }).password).toBe(
+      'Use at least 10 characters.',
+    );
   });
 });

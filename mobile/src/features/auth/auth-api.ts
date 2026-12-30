@@ -1,5 +1,10 @@
 import { getJson, post, postJson } from '@/api/client';
-import { normalizeEmail, type SignInInput, type SignUpInput } from '@/domain/auth';
+import {
+  type ForgotPasswordInput,
+  normalizeEmail,
+  type SignInInput,
+  type SignUpInput,
+} from '@/domain/auth';
 
 import { sessionTransport as transport } from './session-transport';
 import type { RefreshTokenRequest, TokenResponse, User } from './types';
@@ -21,6 +26,16 @@ export function signUp({ email, password, displayName }: SignUpInput): Promise<v
     password,
     displayName: displayName.trim(),
   });
+}
+
+/** Has a reset link sent, if the email has an account. The API doesn't say whether it does. */
+export function forgotPassword({ email }: ForgotPasswordInput): Promise<void> {
+  return post('/api/v1/auth/forgot-password', { email: normalizeEmail(email) });
+}
+
+/** Sets a new password with the token from a reset link. It ends all sessions and doesn't sign in. */
+export function resetPassword(token: string, password: string): Promise<void> {
+  return post('/api/v1/auth/reset-password', { token, password });
 }
 
 export function refresh(body: RefreshTokenRequest): Promise<TokenResponse> {
